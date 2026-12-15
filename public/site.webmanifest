@@ -1,0 +1,12 @@
+{
+  "name": "Chúi — Bánh Chuối Socola Giàu Đạm",
+  "short_name": "Chúi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#3D2419",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

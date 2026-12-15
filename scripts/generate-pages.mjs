@@ -1,0 +1,724 @@
+/**
+ * Static HTML generator for Chúi — Bánh Chuối Socola Giàu Đạm (50g).
+ */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import sharp from 'sharp';
+import {
+  BRAND,
+  HERO_MEDIA,
+  INGREDIENTS_MEDIA,
+  HIGHLIGHTS,
+  PRODUCTS,
+  REGULAR_CAKE_BASELINE,
+  INGREDIENT_PILLARS,
+  EXCLUDED_INGREDIENTS,
+  PROCESS_TIMELINE,
+  FAQS,
+} from '../src/data/products.js';
+
+const LOGO_SVG = `<svg class="wordmark__icon" width="40" height="40" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <path d="M12 18H52" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M14 9C6.5 12.5 6.5 23.5 14 27C10.8 22 10.8 14 14 9Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M50 9C57.5 12.5 57.5 23.5 50 27C53.2 22 53.2 14 50 9Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M22 36C18.5 31 18 25 19.5 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M42 36C45.5 31 46 25 44.5 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M22 49V34.5C22 32 24 30 26.5 30H37.5C40 30 42 32 42 34.5V49H22Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M22 37C25.5 39.5 28.5 39.5 32 37C35.5 34.5 38.5 34.5 42 37" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M27.5 49V54M36.5 49V54" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+</svg>`;
+
+const CRITICAL_CSS = `
+  @font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/be-vietnam-pro-vietnamese-400-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+  @font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/be-vietnam-pro-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+FEFF,U+FFFD}
+  @font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/be-vietnam-pro-vietnamese-500-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:#FFFFFF;color:#18181B;font-family:'Be Vietnam Pro',system-ui,sans-serif;line-height:1.65}
+  img,picture{display:block;max-width:100%}img{height:auto}
+  .container{width:min(100% - 2 * clamp(1.25rem,4vw,3rem),1180px);margin-inline:auto}
+  .site-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.82);backdrop-filter:blur(12px)}
+  .site-header__inner{display:flex;align-items:center;justify-content:space-between;min-height:74px;gap:1.5rem}
+  .nav-desktop{display:none}@media(min-width:900px){.nav-desktop{display:flex;align-items:center;gap:.5rem}.menu-toggle{display:none}}
+  .mobile-menu{display:none}.mobile-menu.is-open{display:flex}
+  .hero{position:relative;padding-block:clamp(3rem,7vw,5.5rem) clamp(3rem,6vw,4.5rem)}
+  .hero__center{text-align:center;max-width:40rem;margin-inline:auto}
+  .hero__title{font-weight:500;line-height:1.14;font-size:clamp(2.5rem,1.9rem + 2.6vw,3.85rem);margin:0 auto 1.15rem;max-width:14ch}
+  .intro-curtain{display:none}
+  .has-splash .intro-curtain{position:fixed;inset:0;z-index:200;background:#3D2419;color:#FAF8F5;display:grid;place-items:center}
+  @media(prefers-reduced-motion:reduce){.has-splash .intro-curtain{display:none!important}}
+`;
+
+function esc(str) {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function fmtNum(val) {
+  return String(val).replace('.', ',');
+}
+
+function renderPicture(media, { eager = false, sizes = '(min-width: 820px) 30vw, 92vw', className = '' } = {}) {
+  const loading = eager ? 'eager' : 'lazy';
+  const fetchpriority = eager ? ' fetchpriority="high"' : '';
+  const decoding = eager ? 'sync' : 'async';
+  const cls = className ? ` class="${className}"` : '';
+  const avif800 = media.avif.replace('.avif', '-800.avif');
+  const webp800 = media.webp.replace('.webp', '-800.webp');
+  return `<picture>
+    <source srcset="${avif800} 800w, ${media.avif} ${media.width}w" type="image/avif" sizes="${sizes}">
+    <source srcset="${webp800} 800w, ${media.webp} ${media.width}w" type="image/webp" sizes="${sizes}">
+    <img src="${media.fallback}" alt="${esc(media.alt)}" width="${media.width}" height="${media.height}" loading="${loading}" decoding="${decoding}"${fetchpriority}${cls}>
+  </picture>`;
+}
+
+function renderHead({ title, description, canonical, ogImage, ogImageWidth = 1200, ogImageHeight = 1500, ogImageAlt = '', jsonLdScripts, preloadHero = false }) {
+  return `<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="${esc(canonical)}">
+  <link rel="alternate" hreflang="vi" href="${esc(canonical)}">
+  <link rel="alternate" hreflang="x-default" href="${esc(canonical)}">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="${BRAND.name}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:image" content="${BRAND.domain}${ogImage}">
+  <meta property="og:image:width" content="${ogImageWidth}">
+  <meta property="og:image:height" content="${ogImageHeight}">
+  ${ogImageAlt ? `<meta property="og:image:alt" content="${esc(ogImageAlt)}">` : ''}
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${BRAND.domain}${ogImage}">
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#FFFFFF">
+
+  <link rel="preload" href="/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/be-vietnam-pro-vietnamese-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  ${preloadHero ? `<link rel="preload" href="${HERO_MEDIA.avif.replace('.avif', '-800.avif')}" as="image" type="image/avif" imagesrcset="${HERO_MEDIA.avif.replace('.avif', '-800.avif')} 800w, ${HERO_MEDIA.avif} 1200w" imagesizes="(min-width: 1024px) 200px, 340px" fetchpriority="high">` : ''}
+  <style>${CRITICAL_CSS}</style>
+  <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('has-splash');</script>
+  ${jsonLdScripts.map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`).join('\n  ')}
+</head>`;
+}
+
+function renderHeader(isHome = true) {
+  const prefix = isHome ? '' : '/';
+  return `<a class="skip-link" href="#main-content">Chuyển tới nội dung chính</a>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="wordmark" href="/" aria-label="Chúi — Trang chủ">
+        ${LOGO_SVG}
+        <span class="wordmark__name">Chúi</span>
+      </a>
+      <nav class="nav-desktop" aria-label="Điều hướng chính">
+        <a class="nav-link" href="${prefix}#dong-banh">3 Vị bánh</a>
+        <a class="nav-link" href="${prefix}#nguyen-lieu">Nguyên liệu</a>
+        <a class="nav-link" href="${prefix}#dinh-duong">Dinh dưỡng</a>
+        <a class="nav-link" href="${prefix}#hoi-dap">Hỏi đáp</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:0.65rem;">
+        <a class="nav-cta" href="${prefix}#lien-he">Đặt bánh →</a>
+        <button class="menu-toggle" type="button" data-menu-open aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu" aria-hidden="true" role="dialog" aria-label="Menu điều hướng">
+    <div class="mobile-menu__top">
+      <span class="wordmark__name">Chúi</span>
+      <button class="mobile-menu__close" type="button" data-menu-close>Đóng</button>
+    </div>
+    <nav class="mobile-menu__list" aria-label="Điều hướng di động">
+      <a class="mobile-menu__link" href="${prefix}#dong-banh">Bánh Chuối Socola</a>
+      <a class="mobile-menu__link" href="${prefix}#nguyen-lieu">Nguyên liệu</a>
+      <a class="mobile-menu__link" href="${prefix}#dinh-duong">So sánh dinh dưỡng</a>
+      <a class="mobile-menu__link" href="${prefix}#cau-chuyen">Quy trình nướng</a>
+      <a class="mobile-menu__link" href="${prefix}#hoi-dap">Hỏi đáp</a>
+      <a class="mobile-menu__link" href="${prefix}#lien-he">Đặt bánh online</a>
+    </nav>
+    <div class="mobile-menu__foot">
+      <div>Hotline: <a href="tel:${BRAND.hotlineRaw}">${BRAND.hotline}</a></div>
+      <div>${BRAND.email}</div>
+    </div>
+  </div>`;
+}
+
+function renderFooter(isHome = true) {
+  const prefix = isHome ? '' : '/';
+  return `<footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="wordmark" style="margin-bottom: 0.75rem;">
+            ${LOGO_SVG}
+            <span class="wordmark__name">Chúi</span>
+          </div>
+          <p style="color: var(--color-ink-muted); max-width: 36ch; font-size: var(--text-sm);">
+            ${esc(BRAND.tagline)} Giao trực tiếp từ xưởng Thảo Điền.
+          </p>
+        </div>
+        <div>
+          <div class="footer-heading">Sản phẩm</div>
+          <ul class="footer-links">
+            ${PRODUCTS.map((p) => `<li><a href="/san-pham/${p.slug}/">${esc(p.name)}</a></li>`).join('')}
+            <li><a href="${prefix}#dinh-duong">Bảng so sánh dinh dưỡng</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Đặt bánh &amp; Liên hệ</div>
+          <ul class="footer-links">
+            <li><a href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">Zalo Official (${BRAND.hotline})</a></li>
+            <li><a href="${BRAND.messengerUrl}" target="_blank" rel="noopener noreferrer">Facebook Messenger</a></li>
+            <li><a href="${BRAND.instagramUrl}" target="_blank" rel="noopener noreferrer">Instagram @tiembanhchui</a></li>
+            <li><a href="mailto:${BRAND.email}">${BRAND.email}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span><strong>${esc(BRAND.fullName)}</strong> · MST ${BRAND.taxId} · ${esc(BRAND.address)}</span>
+        <span>${esc(BRAND.foodSafetyCert)}</span>
+      </div>
+    </div>
+  </footer>`;
+}
+
+function generateHomeHtml() {
+  const websiteJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: `${BRAND.name} — Bánh Chuối Socola Giàu Đạm`,
+    url: `${BRAND.domain}/`,
+    inLanguage: 'vi',
+  };
+
+  const orgJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: BRAND.name,
+    legalName: BRAND.fullName,
+    url: BRAND.domain,
+    email: BRAND.email,
+    telephone: BRAND.hotlineRaw,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Số 42 Đường số 7, Phường Thảo Điền',
+      addressLocality: 'TP. Thủ Đức',
+      addressRegion: 'TP. Hồ Chí Minh',
+      addressCountry: 'VN',
+    },
+    sameAs: [BRAND.instagramUrl, BRAND.facebookUrl],
+  };
+
+  const itemListJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '3 vị Bánh Chuối Socola Giàu Đạm 50g — Chúi',
+    itemListElement: PRODUCTS.map((p, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: p.name,
+      url: `${BRAND.domain}/san-pham/${p.slug}/`,
+    })),
+  };
+
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.answer,
+      },
+    })),
+  };
+
+  const socola = PRODUCTS[0];
+  const matcha = PRODUCTS[2];
+
+  const head = renderHead({
+    title: 'Chúi — Bánh Chuối Socola Giàu Đạm (50g) | 13–15g Đạm, Hạn Dùng 7 Ngày',
+    description:
+      'Tiệm bánh Chúi chuyên Bánh Chuối Socola nướng giàu đạm 50g từ chuối chín Laba, bột yến mạch và whey isolate. 13–15g đạm mỗi miếng, hạn dùng tối đa 7 ngày không chất bảo quản.',
+    canonical: `${BRAND.domain}/`,
+    ogImage: HERO_MEDIA.fallback,
+    ogImageWidth: HERO_MEDIA.width,
+    ogImageHeight: HERO_MEDIA.height,
+    ogImageAlt: HERO_MEDIA.alt,
+    jsonLdScripts: [websiteJsonLd, orgJsonLd, itemListJsonLd, faqJsonLd],
+    preloadHero: true,
+  });
+
+  return `${head}
+<body>
+  <div class="intro-curtain" aria-hidden="true">
+    <div class="intro-curtain__inner">
+      <div class="intro-curtain__mark" style="color: #FAF8F5;">
+        <svg width="84" height="84" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M12 18H52" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M14 9C6.5 12.5 6.5 23.5 14 27C10.8 22 10.8 14 14 9Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M50 9C57.5 12.5 57.5 23.5 50 27C53.2 22 53.2 14 50 9Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M22 36C18.5 31 18 25 19.5 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M42 36C45.5 31 46 25 44.5 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M22 49V34.5C22 32 24 30 26.5 30H37.5C40 30 42 32 42 34.5V49H22Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M22 37C25.5 39.5 28.5 39.5 32 37C35.5 34.5 38.5 34.5 42 37" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M27.5 49V54M36.5 49V54" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="intro-curtain__line"></div>
+      <div class="intro-curtain__sub">Chúi · Bánh Chuối Socola 50g</div>
+    </div>
+  </div>
+  ${renderHeader(true)}
+
+  <main id="main-content">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="container">
+        <div class="hero__stage">
+          <div class="hero__medallion hero__medallion--left">
+            <div class="hero__circle">
+              ${renderPicture(socola.image, { eager: true, sizes: '200px' })}
+            </div>
+            <span class="hero__tag">Đậm vị · 14g Đạm</span>
+          </div>
+
+          <div class="hero__center">
+            <div class="hero__pill">Tiệm bánh Chúi · 50g mỗi miếng</div>
+            <h1 class="hero__title">Bánh chuối socola, 13–15g đạm.</h1>
+            <p class="hero__subtitle">
+              Mềm ẩm từ chuối chín Laba nghiền tươi và đạm sữa nguyên chất — giữ trọn vị bánh nướng mà không dùng đường mía tinh luyện.
+            </p>
+            <div class="btn-group">
+              <a class="btn btn--primary" href="#dong-banh">Xem 3 vị bánh →</a>
+              <a class="btn btn--secondary" href="#lien-he">Đặt qua Zalo / Messenger</a>
+            </div>
+          </div>
+
+          <div class="hero__medallion hero__medallion--right">
+            <div class="hero__circle">
+              ${renderPicture(matcha.image, { eager: true, sizes: '200px' })}
+            </div>
+            <span class="hero__tag">Matcha · 13g Đạm</span>
+          </div>
+        </div>
+
+        <div class="hero__mobile-visual" style="margin-top: 2rem;">
+          ${renderPicture(HERO_MEDIA, { eager: true, sizes: '340px' })}
+        </div>
+
+        <div class="hero-trust">
+          ${HIGHLIGHTS.map(
+            (h) => `<div>
+              <div class="hero-trust__val" data-count-to="${h.value}" data-count-prefix="${esc(h.prefix || '')}" data-count-suffix="${esc(h.suffix)}">${esc(h.prefix || '')}${h.value}${esc(h.suffix)}</div>
+              <div class="hero-trust__lbl">${esc(h.label)}</div>
+            </div>`,
+          ).join('')}
+        </div>
+      </div>
+    </section>
+
+    <!-- 01. PRODUCT MENU (3 VARIANTS) -->
+    <section class="section section--tinted" id="dong-banh">
+      <div class="container">
+        <div class="section-head-center" data-reveal>
+          <span class="eyebrow-pill">Dòng bánh duy nhất · 50g</span>
+          <h2 class="section-title">Ba vị Bánh Chuối Socola của Chúi.</h2>
+          <p class="section-lead">
+            Chúi chỉ tập trung làm một dòng bánh duy nhất là Bánh Chuối Socola 50g (13–15g đạm/miếng). Chọn từng vị để xem bảng thành phần chi tiết.
+          </p>
+        </div>
+
+        <div class="menu-grid">
+          ${PRODUCTS.map(
+            (p) => `<article class="menu-card" data-reveal>
+              <a class="menu-card__media" href="/san-pham/${p.slug}/" aria-label="Xem chi tiết ${esc(p.name)}">
+                ${renderPicture(p.image, { eager: false, sizes: '(min-width: 820px) 30vw, 92vw' })}
+              </a>
+              <div class="menu-card__head">
+                <h3 class="menu-card__name">${esc(p.name)}</h3>
+                <span class="menu-card__badge">${esc(p.badge)}</span>
+              </div>
+              <p class="menu-card__desc">${esc(p.shortDesc)}</p>
+              <div class="menu-card__meta">
+                <span>${p.nutritionPerCake.calories} kcal</span>
+                <span>·</span>
+                <span>${fmtNum(p.nutritionPerCake.sugar)}g đường</span>
+                <span>·</span>
+                <span>${fmtNum(p.nutritionPerCake.fiber)}g xơ</span>
+              </div>
+              <a class="menu-card__link" href="/san-pham/${p.slug}/">Xem thành phần &amp; dinh dưỡng →</a>
+            </article>`,
+          ).join('')}
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. INGREDIENTS & TRANSPARENCY -->
+    <section class="section" id="nguyen-lieu">
+      <div class="container split-about">
+        <div class="split-about__media" data-parallax>
+          ${renderPicture(INGREDIENTS_MEDIA, { eager: false, sizes: '(min-width: 880px) 44vw, 92vw' })}
+        </div>
+
+        <div data-reveal>
+          <span class="eyebrow-pill">Nguyên liệu &amp; Minh bạch</span>
+          <h2 class="section-title">Làm từ chuối chín, không phải thanh ép bột.</h2>
+          <p class="section-lead">
+            Mỗi thành phần trong miếng bánh 50g của Chúi đều có vai trò rõ ràng cho vị ngon và giá trị dinh dưỡng.
+          </p>
+
+          <div class="feature-rows">
+            ${INGREDIENT_PILLARS.map(
+              (item) => `<div class="feature-row">
+                <div class="feature-row__idx">${item.index}</div>
+                <div>
+                  <h3 class="feature-row__title">${esc(item.title)}</h3>
+                  <p class="feature-row__desc">${esc(item.detail)}</p>
+                </div>
+              </div>`,
+            ).join('')}
+          </div>
+
+          <div class="clean-chips" aria-label="Cam kết không chứa">
+            ${EXCLUDED_INGREDIENTS.map((item) => `<span class="clean-chip">${esc(item)}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. NUTRITION COMPARISON -->
+    <section class="section section--tinted" id="dinh-duong">
+      <div class="container">
+        <div class="section-head-center" data-reveal>
+          <span class="eyebrow-pill">Bảng so sánh · 50g</span>
+          <h2 class="section-title">Rõ ràng từng gam dinh dưỡng.</h2>
+          <p class="section-lead">
+            Đối chiếu trực tiếp giữa 3 vị Bánh Chuối Socola Chúi và một miếng bánh chuối socola thông thường cùng khối lượng 50g.
+          </p>
+        </div>
+
+        <div class="table-wrap" role="region" aria-label="Bảng so sánh dinh dưỡng 3 vị Bánh Chuối Socola Chúi" tabindex="0">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Sản phẩm (50g)</th>
+                <th scope="col">Năng lượng</th>
+                <th scope="col">Đạm</th>
+                <th scope="col">Chất béo</th>
+                <th scope="col">Carb</th>
+                <th scope="col">Đường</th>
+                <th scope="col">Chất xơ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${PRODUCTS.map(
+                (p) => `<tr>
+                  <td><a href="/san-pham/${p.slug}/" style="font-weight: 500; text-decoration: none;">${esc(p.name)}</a></td>
+                  <td>${p.nutritionPerCake.calories} kcal</td>
+                  <td class="is-highlight">${fmtNum(p.nutritionPerCake.protein)} g</td>
+                  <td>${fmtNum(p.nutritionPerCake.fat)} g</td>
+                  <td>${fmtNum(p.nutritionPerCake.carbs)} g</td>
+                  <td>${fmtNum(p.nutritionPerCake.sugar)} g</td>
+                  <td>${fmtNum(p.nutritionPerCake.fiber)} g</td>
+                </tr>`,
+              ).join('')}
+              <tr class="is-baseline">
+                <td>${esc(REGULAR_CAKE_BASELINE.name)}</td>
+                <td>${REGULAR_CAKE_BASELINE.calories} kcal</td>
+                <td>${fmtNum(REGULAR_CAKE_BASELINE.protein)} g</td>
+                <td>${fmtNum(REGULAR_CAKE_BASELINE.fat)} g</td>
+                <td>${fmtNum(REGULAR_CAKE_BASELINE.carbs)} g</td>
+                <td>${fmtNum(REGULAR_CAKE_BASELINE.sugar)} g</td>
+                <td>${fmtNum(REGULAR_CAKE_BASELINE.fiber)} g</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. PRODUCTION PROCESS -->
+    <section class="section" id="cau-chuyen">
+      <div class="container">
+        <div class="section-head-center" data-reveal>
+          <span class="eyebrow-pill">Quy trình nướng</span>
+          <h2 class="section-title">Nướng đối lưu ở 165°C, dùng ngon trong 7 ngày.</h2>
+          <p class="section-lead">
+            Sản xuất khép kín tại xưởng Thảo Điền đạt chuẩn an toàn thực phẩm, không dùng chất bảo quản.
+          </p>
+        </div>
+
+        <div class="process-row">
+          ${PROCESS_TIMELINE.map(
+            (step) => `<article class="process-card" data-reveal>
+              <div class="process-card__num">${step.step} · ${esc(step.duration)}</div>
+              <h3 class="process-card__title">${esc(step.title)}</h3>
+              <p class="process-card__desc">${esc(step.detail)}</p>
+            </article>`,
+          ).join('')}
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. FAQ -->
+    <section class="section section--tinted" id="hoi-dap">
+      <div class="container">
+        <div class="section-head-center" data-reveal>
+          <span class="eyebrow-pill">Hỏi đáp</span>
+          <h2 class="section-title">Câu hỏi thường gặp.</h2>
+        </div>
+
+        <div class="faq-list">
+          ${FAQS.map(
+            (f) => `<details class="faq-item">
+              <summary>${esc(f.question)}</summary>
+              <div class="faq-item__body">${esc(f.answer)}</div>
+            </details>`,
+          ).join('')}
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. ONLINE ORDERING CTA BANNER -->
+    <section class="section" id="lien-he">
+      <div class="container">
+        <div class="espresso-banner" data-reveal>
+          <span class="eyebrow-pill" style="color: rgba(255,255,255,0.72);">Đặt bánh trực tuyến</span>
+          <h2 class="espresso-banner__title">Gửi thẳng từ lò nướng của Chúi đến tay bạn.</h2>
+          <p class="espresso-banner__desc">
+            Chúi hiện chỉ bán online (hộp 6 miếng theo vị hoặc hộp mix đủ 3 vị). Nhắn qua Zalo, Messenger hoặc gọi hotline ${BRAND.hotline} để được tư vấn và hẹn lịch giao.
+          </p>
+          <div class="btn-group">
+            <a class="btn btn--light" href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">Nhắn Zalo ngay</a>
+            <a class="btn btn--light" href="${BRAND.messengerUrl}" target="_blank" rel="noopener noreferrer">Messenger</a>
+            <a class="btn btn--secondary" style="background: transparent; color: #FFFFFF; border-color: rgba(255,255,255,0.35);" href="tel:${BRAND.hotlineRaw}">Gọi ${BRAND.hotline}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  ${renderFooter(true)}
+  <script type="module" src="/src/scripts/app.js"></script>
+</body>
+</html>`;
+}
+
+function generateProductHtml(product) {
+  const canonical = `${BRAND.domain}/san-pham/${product.slug}/`;
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: `${BRAND.name} — ${product.name}`,
+    description: product.shortDesc,
+    image: `${BRAND.domain}${product.image.fallback}`,
+    brand: { '@type': 'Brand', name: BRAND.name },
+    weight: { '@type': 'QuantitativeValue', value: product.netWeightG, unitCode: 'GRM' },
+    nutrition: {
+      '@type': 'NutritionInformation',
+      servingSize: '1 miếng (50g)',
+      calories: `${product.nutritionPerCake.calories} kcal`,
+      proteinContent: `${product.nutritionPerCake.protein} g`,
+      fatContent: `${product.nutritionPerCake.fat} g`,
+      saturatedFatContent: `${product.nutritionPerCake.saturatedFat} g`,
+      carbohydrateContent: `${product.nutritionPerCake.carbs} g`,
+      sugarContent: `${product.nutritionPerCake.sugar} g`,
+      fiberContent: `${product.nutritionPerCake.fiber} g`,
+      sodiumContent: `${product.nutritionPerCake.sodiumMg} mg`,
+    },
+  };
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${BRAND.domain}/` },
+      { '@type': 'ListItem', position: 2, name: 'Sản phẩm', item: `${BRAND.domain}/#dong-banh` },
+      { '@type': 'ListItem', position: 3, name: product.name, item: canonical },
+    ],
+  };
+
+  const others = PRODUCTS.filter((p) => p.slug !== product.slug);
+  const head = renderHead({
+    title: `${product.name} (${product.badge}) — Chúi`,
+    description: `${product.shortDesc} ${product.nutritionPerCake.protein}g protein, ${product.nutritionPerCake.sugar}g đường tự nhiên, ${product.nutritionPerCake.calories} kcal mỗi miếng 50g.`,
+    canonical,
+    ogImage: product.image.fallback,
+    ogImageWidth: product.image.width,
+    ogImageHeight: product.image.height,
+    ogImageAlt: product.image.alt,
+    jsonLdScripts: [productJsonLd, breadcrumbJsonLd],
+  });
+
+  const rows = [
+    ['Năng lượng', `${product.nutritionPerCake.calories} kcal`, `${product.nutritionPer100g.calories} kcal`],
+    ['Chất đạm (Protein)', `${fmtNum(product.nutritionPerCake.protein)} g`, `${fmtNum(product.nutritionPer100g.protein)} g`],
+    ['Chất béo tổng', `${fmtNum(product.nutritionPerCake.fat)} g`, `${fmtNum(product.nutritionPer100g.fat)} g`],
+    ['— Chất béo bão hòa', `${fmtNum(product.nutritionPerCake.saturatedFat)} g`, `${fmtNum(product.nutritionPer100g.saturatedFat)} g`],
+    ['Carbohydrate', `${fmtNum(product.nutritionPerCake.carbs)} g`, `${fmtNum(product.nutritionPer100g.carbs)} g`],
+    ['— Đường tự nhiên', `${fmtNum(product.nutritionPerCake.sugar)} g`, `${fmtNum(product.nutritionPer100g.sugar)} g`],
+    ['Chất xơ', `${fmtNum(product.nutritionPerCake.fiber)} g`, `${fmtNum(product.nutritionPer100g.fiber)} g`],
+    ['Natri (Sodium)', `${product.nutritionPerCake.sodiumMg} mg`, `${product.nutritionPer100g.sodiumMg} mg`],
+  ];
+
+  return `${head}
+<body>
+  ${renderHeader(false)}
+
+  <main id="main-content" class="container" style="padding-top: 2rem;">
+    <nav class="breadcrumb" aria-label="Đường dẫn">
+      <a href="/">Trang chủ</a>
+      <span aria-hidden="true">/</span>
+      <a href="/#dong-banh">3 Vị bánh</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">${esc(product.name)}</span>
+    </nav>
+
+    <section class="pdp-hero">
+      <div class="pdp-media">
+        ${renderPicture(product.image, { eager: true, sizes: '(min-width: 900px) 44vw, 94vw' })}
+      </div>
+
+      <div class="pdp-info">
+        <div>
+          <span class="eyebrow-pill">Vị ${product.code} · ${esc(product.badge)}</span>
+          <h1 style="font-size: var(--text-2xl); margin-bottom: 0.75rem;">${esc(product.name)}</h1>
+          <p style="font-size: var(--text-base); color: var(--color-ink-muted);">${esc(product.shortDesc)}</p>
+        </div>
+
+        <dl class="pdp-facts">
+          <div><dt>Khối lượng tịnh</dt><dd>${product.netWeightG}g / miếng</dd></div>
+          <div><dt>Quy cách đóng gói</dt><dd>${esc(product.packSize)}</dd></div>
+          <div><dt>Hạn sử dụng</dt><dd>${esc(product.shelfLife)}</dd></div>
+          <div><dt>Hồ sơ hương vị</dt><dd>${esc(product.flavorProfile)}</dd></div>
+        </dl>
+
+        <div class="nutrition-box">
+          <h2 style="font-size: var(--text-lg); margin-bottom: 0.75rem;">Bảng thành phần dinh dưỡng</h2>
+          <table class="nutrition-table">
+            <thead>
+              <tr>
+                <th scope="col">Chỉ tiêu</th>
+                <th scope="col">Mỗi miếng (${product.netWeightG}g)</th>
+                <th scope="col">Trên 100g</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows
+                .map(
+                  ([label, perCake, per100]) => `<tr>
+                    <th scope="row">${label}</th>
+                    <td><strong>${perCake}</strong></td>
+                    <td>${per100}</td>
+                  </tr>`,
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <h2 style="font-size: var(--text-lg); margin-bottom: 0.6rem;">Danh sách nguyên liệu</h2>
+          <ul style="display: grid; gap: 0.4rem; list-style: disc; padding-left: 1.25rem; color: var(--color-ink-muted); font-size: var(--text-sm);">
+            ${product.ingredients.map((i) => `<li>${esc(i)}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div style="display: grid; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-border); font-size: var(--text-sm);">
+          <div><strong>Thông tin dị ứng:</strong><p style="color: var(--color-ink-muted); margin-top: 0.25rem;">${esc(product.allergens)}</p></div>
+          <div><strong>Hướng dẫn bảo quản:</strong><p style="color: var(--color-ink-muted); margin-top: 0.25rem;">${esc(product.storage)}</p></div>
+          <div><strong>Cách thưởng thức:</strong><p style="color: var(--color-ink-muted); margin-top: 0.25rem;">${esc(product.howToEnjoy)}</p></div>
+        </div>
+
+        <div class="btn-group" style="justify-content: flex-start; padding-top: 0.5rem;">
+          <a class="btn btn--primary" href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">Đặt qua Zalo →</a>
+          <a class="btn btn--secondary" href="${BRAND.messengerUrl}" target="_blank" rel="noopener noreferrer">Nhắn Messenger</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="border-top: 1px solid var(--color-border);">
+      <div class="section-head-center" style="margin-bottom: 2rem;">
+        <span class="eyebrow-pill">Khám phá thêm</span>
+        <h2 class="section-title" style="font-size: var(--text-xl);">Hai vị Bánh Chuối Socola còn lại</h2>
+      </div>
+      <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); max-width: 48rem; margin-inline: auto;">
+        ${others
+          .map(
+            (o) => `<a href="/san-pham/${o.slug}/" style="display: grid; gap: 0.4rem; text-decoration: none; border: 1px solid var(--color-border); border-radius: 14px; padding: 1.25rem;">
+              <span style="font-size: var(--text-xs); color: var(--color-terracotta); font-weight: 600;">VỊ ${o.code} · ${esc(o.badge)}</span>
+              <span style="font-size: var(--text-lg); font-weight: 500;">${esc(o.name)}</span>
+              <span style="font-size: var(--text-xs); color: var(--color-ink-muted);">${o.nutritionPerCake.calories} kcal · ${fmtNum(o.nutritionPerCake.sugar)}g đường</span>
+            </a>`,
+          )
+          .join('')}
+      </div>
+    </section>
+  </main>
+
+  ${renderFooter(false)}
+  <script type="module" src="/src/scripts/app.js"></script>
+</body>
+</html>`;
+}
+
+async function generateIcons() {
+  const svgPath = path.resolve('public/favicon.svg');
+  const svgBuf = await fs.readFile(svgPath);
+  await sharp(svgBuf).resize(32, 32).png().toFile(path.resolve('public/favicon-32x32.png'));
+  await sharp(svgBuf).resize(180, 180).png().toFile(path.resolve('public/apple-touch-icon.png'));
+}
+
+async function run() {
+  await generateIcons();
+  await fs.writeFile(path.resolve('index.html'), generateHomeHtml(), 'utf8');
+  console.log('Generated index.html');
+
+  const productBaseDir = path.resolve('san-pham');
+  await fs.rm(productBaseDir, { recursive: true, force: true });
+
+  for (const product of PRODUCTS) {
+    const dir = path.join(productBaseDir, product.slug);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'index.html'), generateProductHtml(product), 'utf8');
+    console.log(`Generated san-pham/${product.slug}/index.html`);
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = [
+    { loc: `${BRAND.domain}/`, priority: '1.0' },
+    ...PRODUCTS.map((p) => ({ loc: `${BRAND.domain}/san-pham/${p.slug}/`, priority: '0.8' })),
+  ];
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map(
+      (u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`,
+    )
+    .join('\n')}\n</urlset>\n`;
+  await fs.writeFile(path.resolve('public/sitemap.xml'), sitemapXml, 'utf8');
+  console.log('Generated public/sitemap.xml');
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
