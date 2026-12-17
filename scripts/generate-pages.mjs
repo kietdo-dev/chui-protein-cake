@@ -1,5 +1,5 @@
 /**
- * Static HTML generator for Chúi — Bánh Chuối Socola Giàu Đạm (50g).
+ * Static HTML generator for Chúi — Bánh Protein Chuối Vani (70g).
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -146,7 +146,7 @@ function renderHeader(isHome = true) {
       <button class="mobile-menu__close" type="button" data-menu-close>Đóng</button>
     </div>
     <nav class="mobile-menu__list" aria-label="Điều hướng di động">
-      <a class="mobile-menu__link" href="${prefix}#dong-banh">Bánh Chuối Socola</a>
+      <a class="mobile-menu__link" href="${prefix}#dong-banh">Bánh Protein Chuối Vani &amp; 3 vị</a>
       <a class="mobile-menu__link" href="${prefix}#nguyen-lieu">Nguyên liệu</a>
       <a class="mobile-menu__link" href="${prefix}#dinh-duong">So sánh dinh dưỡng</a>
       <a class="mobile-menu__link" href="${prefix}#cau-chuyen">Quy trình nướng</a>
@@ -155,7 +155,7 @@ function renderHeader(isHome = true) {
     </nav>
     <div class="mobile-menu__foot">
       <div>Hotline: <a href="tel:${BRAND.hotlineRaw}">${BRAND.hotline}</a></div>
-      <div>${BRAND.email}</div>
+      <div>${esc(BRAND.address)}</div>
     </div>
   </div>`;
 }
@@ -171,7 +171,7 @@ function renderFooter(isHome = true) {
             <span class="wordmark__name">Chúi</span>
           </div>
           <p style="color: var(--color-ink-muted); max-width: 36ch; font-size: var(--text-sm);">
-            ${esc(BRAND.tagline)} Giao trực tiếp từ xưởng Thảo Điền.
+            ${esc(BRAND.tagline)} Giao trực tiếp từ xưởng ${esc(BRAND.address)}.
           </p>
         </div>
         <div>
@@ -186,13 +186,11 @@ function renderFooter(isHome = true) {
           <ul class="footer-links">
             <li><a href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">Zalo Official (${BRAND.hotline})</a></li>
             <li><a href="${BRAND.messengerUrl}" target="_blank" rel="noopener noreferrer">Facebook Messenger</a></li>
-            <li><a href="${BRAND.instagramUrl}" target="_blank" rel="noopener noreferrer">Instagram @tiembanhchui</a></li>
-            <li><a href="mailto:${BRAND.email}">${BRAND.email}</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-legal">
-        <span><strong>${esc(BRAND.fullName)}</strong> · MST ${BRAND.taxId} · ${esc(BRAND.address)}</span>
+        <span><strong>${esc(BRAND.fullName)}</strong> · ${esc(BRAND.address)}</span>
         <span>${esc(BRAND.foodSafetyCert)}</span>
       </div>
     </div>
@@ -203,7 +201,7 @@ function generateHomeHtml() {
   const websiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: `${BRAND.name} — Bánh Chuối Socola Giàu Đạm`,
+    name: `${BRAND.name} — Bánh Protein Chuối Vani (70g)`,
     url: `${BRAND.domain}/`,
     inLanguage: 'vi',
   };
@@ -214,22 +212,20 @@ function generateHomeHtml() {
     name: BRAND.name,
     legalName: BRAND.fullName,
     url: BRAND.domain,
-    email: BRAND.email,
     telephone: BRAND.hotlineRaw,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Số 42 Đường số 7, Phường Thảo Điền',
-      addressLocality: 'TP. Thủ Đức',
+      addressLocality: 'Hóc Môn',
       addressRegion: 'TP. Hồ Chí Minh',
       addressCountry: 'VN',
     },
-    sameAs: [BRAND.instagramUrl, BRAND.facebookUrl],
+    sameAs: [BRAND.facebookUrl],
   };
 
   const itemListJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: '3 vị Bánh Chuối Socola Giàu Đạm 50g — Chúi',
+    name: 'Bánh Protein Chuối 70g (Vị Vani chủ đạo) — Chúi',
     itemListElement: PRODUCTS.map((p, idx) => ({
       '@type': 'ListItem',
       position: idx + 1,
@@ -251,13 +247,13 @@ function generateHomeHtml() {
     })),
   };
 
-  const socola = PRODUCTS[0];
-  const matcha = PRODUCTS[2];
+  const vani = PRODUCTS[0];
+  const socola = PRODUCTS[1];
 
   const head = renderHead({
-    title: 'Chúi — Bánh Chuối Socola Giàu Đạm (50g) | 13–15g Đạm, Hạn Dùng 7 Ngày',
+    title: 'Chúi — Bánh Protein Chuối Vani (70g) | 13–15g Đạm, Hạn Dùng 7 Ngày',
     description:
-      'Tiệm bánh Chúi chuyên Bánh Chuối Socola nướng giàu đạm 50g từ chuối chín Laba, bột yến mạch và whey isolate. 13–15g đạm mỗi miếng, hạn dùng tối đa 7 ngày không chất bảo quản.',
+      'Tiệm bánh Chúi chuyên Bánh Protein Chuối Vani nướng 70g từ chuối chín Laba, vani Madagascar tự nhiên, đường ăn kiêng Stevia, yến mạch và whey isolate. 13–15g đạm mỗi bánh 70g, hạn dùng tối đa 7 ngày không chất bảo quản.',
     canonical: `${BRAND.domain}/`,
     ogImage: HERO_MEDIA.fallback,
     ogImageWidth: HERO_MEDIA.width,
@@ -284,7 +280,7 @@ function generateHomeHtml() {
         </svg>
       </div>
       <div class="intro-curtain__line"></div>
-      <div class="intro-curtain__sub">Chúi · Bánh Chuối Socola 50g</div>
+      <div class="intro-curtain__sub">Chúi · Bánh Protein Chuối Vani 70g</div>
     </div>
   </div>
   ${renderHeader(true)}
@@ -297,28 +293,28 @@ function generateHomeHtml() {
         <div class="hero__stage">
           <div class="hero__medallion hero__medallion--left">
             <div class="hero__circle">
-              ${renderPicture(socola.image, { eager: true, sizes: '200px' })}
+              ${renderPicture(vani.image, { eager: true, sizes: '200px' })}
             </div>
-            <span class="hero__tag">Đậm vị · 14g Đạm</span>
+            <span class="hero__tag">Vani · 15g Đạm</span>
           </div>
 
           <div class="hero__center">
-            <div class="hero__pill">Tiệm bánh Chúi · 50g mỗi miếng</div>
-            <h1 class="hero__title">Bánh chuối socola, 13–15g đạm.</h1>
+            <div class="hero__pill">Tiệm bánh Chúi · 70g mỗi bánh</div>
+            <h1 class="hero__title">Bánh Protein chuối vani, 13–15g đạm.</h1>
             <p class="hero__subtitle">
-              Mềm ẩm từ chuối chín Laba nghiền tươi và đạm sữa nguyên chất — giữ trọn vị bánh nướng mà không dùng đường mía tinh luyện.
+              Mềm ẩm từ chuối chín Laba nghiền tươi, hương vani Madagascar tự nhiên, đường ăn kiêng Stevia và đạm sữa nguyên chất — mỗi bánh 70g tròn vị.
             </p>
             <div class="btn-group">
-              <a class="btn btn--primary" href="#dong-banh">Xem 3 vị bánh →</a>
+              <a class="btn btn--primary" href="#dong-banh">Xem Bánh Protein Chuối &amp; 3 vị →</a>
               <a class="btn btn--secondary" href="#lien-he">Đặt qua Zalo / Messenger</a>
             </div>
           </div>
 
           <div class="hero__medallion hero__medallion--right">
             <div class="hero__circle">
-              ${renderPicture(matcha.image, { eager: true, sizes: '200px' })}
+              ${renderPicture(socola.image, { eager: true, sizes: '200px' })}
             </div>
-            <span class="hero__tag">Matcha · 13g Đạm</span>
+            <span class="hero__tag">Socola · 14g Đạm</span>
           </div>
         </div>
 
@@ -341,10 +337,10 @@ function generateHomeHtml() {
     <section class="section section--tinted" id="dong-banh">
       <div class="container">
         <div class="section-head-center" data-reveal>
-          <span class="eyebrow-pill">Dòng bánh duy nhất · 50g</span>
-          <h2 class="section-title">Ba vị Bánh Chuối Socola của Chúi.</h2>
+          <span class="eyebrow-pill">Vị Vani chủ đạo · 70g mỗi bánh</span>
+          <h2 class="section-title">Bánh Protein Chuối Vani &amp; hai biến tấu của Chúi.</h2>
           <p class="section-lead">
-            Chúi chỉ tập trung làm một dòng bánh duy nhất là Bánh Chuối Socola 50g (13–15g đạm/miếng). Chọn từng vị để xem bảng thành phần chi tiết.
+            Chúi tập trung hoàn thiện dòng Bánh Protein Chuối nướng 70g (13–15g đạm/bánh) với Bánh Protein Chuối Vani làm vị chủ đạo, bên cạnh Socola và Matcha.
           </p>
         </div>
 
@@ -384,7 +380,7 @@ function generateHomeHtml() {
           <span class="eyebrow-pill">Nguyên liệu &amp; Minh bạch</span>
           <h2 class="section-title">Làm từ chuối chín, không phải thanh ép bột.</h2>
           <p class="section-lead">
-            Mỗi thành phần trong miếng bánh 50g của Chúi đều có vai trò rõ ràng cho vị ngon và giá trị dinh dưỡng.
+            Mỗi thành phần trong chiếc bánh Protein chuối 70g của Chúi đều có vai trò rõ ràng cho hương vani tự nhiên, độ mềm ẩm và giá trị dinh dưỡng.
           </p>
 
           <div class="feature-rows">
@@ -410,18 +406,18 @@ function generateHomeHtml() {
     <section class="section section--tinted" id="dinh-duong">
       <div class="container">
         <div class="section-head-center" data-reveal>
-          <span class="eyebrow-pill">Bảng so sánh · 50g</span>
-          <h2 class="section-title">Rõ ràng từng gam dinh dưỡng.</h2>
+          <span class="eyebrow-pill">Bảng dinh dưỡng · 1 bánh 70g</span>
+          <h2 class="section-title">Rõ ràng từng gam trên mỗi bánh 70g.</h2>
           <p class="section-lead">
-            Đối chiếu trực tiếp giữa 3 vị Bánh Chuối Socola Chúi và một miếng bánh chuối socola thông thường cùng khối lượng 50g.
+            Đối chiếu trực tiếp giá trị dinh dưỡng trên đúng 1 bánh (70g) giữa 3 vị Bánh Protein Chuối Chúi và một bánh chuối vani thông thường cùng khối lượng.
           </p>
         </div>
 
-        <div class="table-wrap" role="region" aria-label="Bảng so sánh dinh dưỡng 3 vị Bánh Chuối Socola Chúi" tabindex="0">
+        <div class="table-wrap" role="region" aria-label="Bảng so sánh dinh dưỡng 3 vị Bánh Protein Chuối Chúi 70g" tabindex="0">
           <table class="compare-table">
             <thead>
               <tr>
-                <th scope="col">Sản phẩm (50g)</th>
+                <th scope="col">Sản phẩm (1 bánh · 70g)</th>
                 <th scope="col">Năng lượng</th>
                 <th scope="col">Đạm</th>
                 <th scope="col">Chất béo</th>
@@ -464,7 +460,7 @@ function generateHomeHtml() {
           <span class="eyebrow-pill">Quy trình nướng</span>
           <h2 class="section-title">Nướng đối lưu ở 165°C, dùng ngon trong 7 ngày.</h2>
           <p class="section-lead">
-            Sản xuất khép kín tại xưởng Thảo Điền đạt chuẩn an toàn thực phẩm, không dùng chất bảo quản.
+            Sản xuất khép kín tại xưởng ${esc(BRAND.address)} đạt chuẩn an toàn thực phẩm, không dùng chất bảo quản.
           </p>
         </div>
 
@@ -506,7 +502,7 @@ function generateHomeHtml() {
           <span class="eyebrow-pill" style="color: rgba(255,255,255,0.72);">Đặt bánh trực tuyến</span>
           <h2 class="espresso-banner__title">Gửi thẳng từ lò nướng của Chúi đến tay bạn.</h2>
           <p class="espresso-banner__desc">
-            Chúi hiện chỉ bán online (hộp 6 miếng theo vị hoặc hộp mix đủ 3 vị). Nhắn qua Zalo, Messenger hoặc gọi hotline ${BRAND.hotline} để được tư vấn và hẹn lịch giao.
+            Chúi hiện chỉ bán online (hộp 6 bánh 70g vị Vani, hộp theo từng vị hoặc hộp mix đủ 3 vị). Nhắn qua Zalo, Messenger hoặc gọi hotline ${BRAND.hotline} để được tư vấn và hẹn lịch giao.
           </p>
           <div class="btn-group">
             <a class="btn btn--light" href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">Nhắn Zalo ngay</a>
@@ -536,7 +532,7 @@ function generateProductHtml(product) {
     weight: { '@type': 'QuantitativeValue', value: product.netWeightG, unitCode: 'GRM' },
     nutrition: {
       '@type': 'NutritionInformation',
-      servingSize: '1 miếng (50g)',
+      servingSize: `1 bánh (${product.netWeightG}g)`,
       calories: `${product.nutritionPerCake.calories} kcal`,
       proteinContent: `${product.nutritionPerCake.protein} g`,
       fatContent: `${product.nutritionPerCake.fat} g`,
@@ -560,8 +556,8 @@ function generateProductHtml(product) {
 
   const others = PRODUCTS.filter((p) => p.slug !== product.slug);
   const head = renderHead({
-    title: `${product.name} (${product.badge}) — Chúi`,
-    description: `${product.shortDesc} ${product.nutritionPerCake.protein}g protein, ${product.nutritionPerCake.sugar}g đường tự nhiên, ${product.nutritionPerCake.calories} kcal mỗi miếng 50g.`,
+    title: `${product.name} (${product.netWeightG}g · ${product.badge}) — Chúi`,
+    description: `${product.shortDesc} ${product.nutritionPerCake.protein}g protein, ${product.nutritionPerCake.sugar}g đường tự nhiên, ${product.nutritionPerCake.calories} kcal mỗi bánh ${product.netWeightG}g.`,
     canonical,
     ogImage: product.image.fallback,
     ogImageWidth: product.image.width,
@@ -571,14 +567,14 @@ function generateProductHtml(product) {
   });
 
   const rows = [
-    ['Năng lượng', `${product.nutritionPerCake.calories} kcal`, `${product.nutritionPer100g.calories} kcal`],
-    ['Chất đạm (Protein)', `${fmtNum(product.nutritionPerCake.protein)} g`, `${fmtNum(product.nutritionPer100g.protein)} g`],
-    ['Chất béo tổng', `${fmtNum(product.nutritionPerCake.fat)} g`, `${fmtNum(product.nutritionPer100g.fat)} g`],
-    ['— Chất béo bão hòa', `${fmtNum(product.nutritionPerCake.saturatedFat)} g`, `${fmtNum(product.nutritionPer100g.saturatedFat)} g`],
-    ['Carbohydrate', `${fmtNum(product.nutritionPerCake.carbs)} g`, `${fmtNum(product.nutritionPer100g.carbs)} g`],
-    ['— Đường tự nhiên', `${fmtNum(product.nutritionPerCake.sugar)} g`, `${fmtNum(product.nutritionPer100g.sugar)} g`],
-    ['Chất xơ', `${fmtNum(product.nutritionPerCake.fiber)} g`, `${fmtNum(product.nutritionPer100g.fiber)} g`],
-    ['Natri (Sodium)', `${product.nutritionPerCake.sodiumMg} mg`, `${product.nutritionPer100g.sodiumMg} mg`],
+    ['Năng lượng', `${product.nutritionPerCake.calories} kcal`],
+    ['Chất đạm (Protein)', `${fmtNum(product.nutritionPerCake.protein)} g`],
+    ['Chất béo tổng', `${fmtNum(product.nutritionPerCake.fat)} g`],
+    ['— Chất béo bão hòa', `${fmtNum(product.nutritionPerCake.saturatedFat)} g`],
+    ['Carbohydrate', `${fmtNum(product.nutritionPerCake.carbs)} g`],
+    ['— Đường tự nhiên', `${fmtNum(product.nutritionPerCake.sugar)} g`],
+    ['Chất xơ', `${fmtNum(product.nutritionPerCake.fiber)} g`],
+    ['Natri (Sodium)', `${product.nutritionPerCake.sodiumMg} mg`],
   ];
 
   return `${head}
@@ -607,29 +603,27 @@ function generateProductHtml(product) {
         </div>
 
         <dl class="pdp-facts">
-          <div><dt>Khối lượng tịnh</dt><dd>${product.netWeightG}g / miếng</dd></div>
+          <div><dt>Khối lượng tịnh</dt><dd>${product.netWeightG}g / bánh</dd></div>
           <div><dt>Quy cách đóng gói</dt><dd>${esc(product.packSize)}</dd></div>
           <div><dt>Hạn sử dụng</dt><dd>${esc(product.shelfLife)}</dd></div>
           <div><dt>Hồ sơ hương vị</dt><dd>${esc(product.flavorProfile)}</dd></div>
         </dl>
 
         <div class="nutrition-box">
-          <h2 style="font-size: var(--text-lg); margin-bottom: 0.75rem;">Bảng thành phần dinh dưỡng</h2>
+          <h2 style="font-size: var(--text-lg); margin-bottom: 0.75rem;">Bảng thành phần dinh dưỡng (1 bánh ${product.netWeightG}g)</h2>
           <table class="nutrition-table">
             <thead>
               <tr>
                 <th scope="col">Chỉ tiêu</th>
-                <th scope="col">Mỗi miếng (${product.netWeightG}g)</th>
-                <th scope="col">Trên 100g</th>
+                <th scope="col">Mỗi bánh (${product.netWeightG}g)</th>
               </tr>
             </thead>
             <tbody>
               ${rows
                 .map(
-                  ([label, perCake, per100]) => `<tr>
+                  ([label, perCake]) => `<tr>
                     <th scope="row">${label}</th>
                     <td><strong>${perCake}</strong></td>
-                    <td>${per100}</td>
                   </tr>`,
                 )
                 .join('')}
@@ -660,7 +654,7 @@ function generateProductHtml(product) {
     <section class="section" style="border-top: 1px solid var(--color-border);">
       <div class="section-head-center" style="margin-bottom: 2rem;">
         <span class="eyebrow-pill">Khám phá thêm</span>
-        <h2 class="section-title" style="font-size: var(--text-xl);">Hai vị Bánh Chuối Socola còn lại</h2>
+        <h2 class="section-title" style="font-size: var(--text-xl);">Hai vị Bánh Protein Chuối 70g còn lại</h2>
       </div>
       <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); max-width: 48rem; margin-inline: auto;">
         ${others

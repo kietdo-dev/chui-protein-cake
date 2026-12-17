@@ -12,7 +12,8 @@ const RAW_DIR = path.resolve('src/assets/raw');
 const OUT_DIR = path.resolve('public/images');
 
 const SPECS = [
-  { name: 'hero-cake', width: 1200, height: 1500, theme: 'cocoa' },
+  { name: 'hero-cake', width: 1200, height: 1500, theme: 'peanut' },
+  { name: 'flavor-vanilla-banana', width: 900, height: 1125, theme: 'peanut' },
   { name: 'flavor-cocoa-hazelnut', width: 900, height: 1125, theme: 'cocoa' },
   { name: 'flavor-matcha-almond', width: 900, height: 1125, theme: 'matcha' },
   { name: 'flavor-oat-latte', width: 900, height: 1125, theme: 'latte' },
