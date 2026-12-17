@@ -9,6 +9,7 @@ export default defineConfig({
         vani: path.resolve(import.meta.dirname, 'san-pham/banh-protein-chuoi-vani/index.html'),
         socola: path.resolve(import.meta.dirname, 'san-pham/banh-protein-chuoi-socola/index.html'),
         matcha: path.resolve(import.meta.dirname, 'san-pham/banh-protein-chuoi-matcha/index.html'),
+        lienHe: path.resolve(import.meta.dirname, 'lien-he/index.html'),
       },
     },
   },

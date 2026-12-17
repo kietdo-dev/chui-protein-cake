@@ -133,6 +133,7 @@ function renderHeader(isHome = true) {
         <a class="nav-link" href="${prefix}#nguyen-lieu">Nguyên liệu</a>
         <a class="nav-link" href="${prefix}#dinh-duong">Dinh dưỡng</a>
         <a class="nav-link" href="${prefix}#hoi-dap">Hỏi đáp</a>
+        <a class="nav-link" href="/lien-he/">Góp ý &amp; Liên hệ</a>
       </nav>
       <div style="display:flex;align-items:center;gap:0.65rem;">
         <a class="nav-cta" href="${prefix}#lien-he">Đặt bánh →</a>
@@ -152,6 +153,7 @@ function renderHeader(isHome = true) {
       <a class="mobile-menu__link" href="${prefix}#dinh-duong">So sánh dinh dưỡng</a>
       <a class="mobile-menu__link" href="${prefix}#cau-chuyen">Quy trình nướng</a>
       <a class="mobile-menu__link" href="${prefix}#hoi-dap">Hỏi đáp</a>
+      <a class="mobile-menu__link" href="/lien-he/">Góp ý &amp; Liên hệ</a>
       <a class="mobile-menu__link" href="${prefix}#lien-he">Đặt bánh online</a>
     </nav>
     <div class="mobile-menu__foot">
@@ -185,6 +187,7 @@ function renderFooter(isHome = true) {
         <div>
           <div class="footer-heading">Đặt bánh &amp; Liên hệ</div>
           <ul class="footer-links">
+            <li><a href="/lien-he/">Trang Góp ý &amp; Liên hệ</a></li>
             <li><a href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">Zalo Official (${BRAND.hotline})</a></li>
             <li><a href="${BRAND.messengerUrl}" target="_blank" rel="noopener noreferrer">Facebook Messenger</a></li>
           </ul>
@@ -196,6 +199,74 @@ function renderFooter(isHome = true) {
       </div>
     </div>
   </footer>`;
+}
+
+function renderFeedbackForm({ idPrefix = 'fb', sourceLabel = 'Trang Liên hệ', compact = false } = {}) {
+  return `<form class="contact-form" name="gop-y-lien-he" method="POST" action="/lien-he/?sent=1" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form>
+    <input type="hidden" name="form-name" value="gop-y-lien-he">
+    <input type="hidden" name="source" value="${esc(sourceLabel)}">
+    <p class="visually-hidden">
+      <label>Đừng điền ô này nếu bạn là người: <input name="bot-field"></label>
+    </p>
+
+    <div class="form-row-2">
+      <div class="form-field">
+        <label class="form-label" for="${idPrefix}-name">Tên của bạn *</label>
+        <input class="form-input" id="${idPrefix}-name" name="name" type="text" required autocomplete="name" placeholder="Ví dụ: Minh Anh">
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="${idPrefix}-contact">Email hoặc Số điện thoại / Zalo *</label>
+        <input class="form-input" id="${idPrefix}-contact" name="contact" type="text" required placeholder="Để Chúi phản hồi lại cho bạn">
+      </div>
+    </div>
+
+    ${
+      compact
+        ? `<div class="form-field">
+      <label class="form-label" for="${idPrefix}-topic">Chủ đề</label>
+      <select class="form-select" id="${idPrefix}-topic" name="topic">
+        <option value="Góp ý hương vị & chất lượng bánh">Góp ý hương vị &amp; chất lượng bánh</option>
+        <option value="Hỏi thông tin dinh dưỡng / nguyên liệu">Hỏi thông tin dinh dưỡng / nguyên liệu</option>
+        <option value="Tư vấn đặt bánh 70g / hộp mix">Tư vấn đặt bánh 70g / hộp mix</option>
+        <option value="Hợp tác / Khác">Hợp tác / Khác</option>
+      </select>
+    </div>
+    <input type="hidden" name="flavor" value="Chung">`
+        : `<div class="form-row-2">
+      <div class="form-field">
+        <label class="form-label" for="${idPrefix}-topic">Chủ đề</label>
+        <select class="form-select" id="${idPrefix}-topic" name="topic">
+          <option value="Góp ý hương vị & chất lượng bánh">Góp ý hương vị &amp; chất lượng bánh</option>
+          <option value="Hỏi thông tin dinh dưỡng / nguyên liệu">Hỏi thông tin dinh dưỡng / nguyên liệu</option>
+          <option value="Tư vấn đặt bánh 70g / hộp mix">Tư vấn đặt bánh 70g / hộp mix</option>
+          <option value="Hợp tác / Khác">Hợp tác / Khác</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="${idPrefix}-flavor">Vị bánh bạn quan tâm</label>
+        <select class="form-select" id="${idPrefix}-flavor" name="flavor">
+          <option value="Bánh Protein Chuối Vani (Chủ đạo)">Bánh Protein Chuối Vani (Chủ đạo)</option>
+          <option value="Bánh Protein Chuối Socola">Bánh Protein Chuối Socola</option>
+          <option value="Bánh Protein Chuối Matcha">Bánh Protein Chuối Matcha</option>
+          <option value="Cả 3 vị / Hộp mix">Cả 3 vị / Hộp mix</option>
+          <option value="Chung">Khác / Chung</option>
+        </select>
+      </div>
+    </div>`
+    }
+
+    <div class="form-field">
+      <label class="form-label" for="${idPrefix}-message">Lời nhắn / Góp ý của bạn *</label>
+      <textarea class="form-textarea" id="${idPrefix}-message" name="message" required rows="${compact ? 4 : 5}" placeholder="Chia sẻ cảm nhận về độ ngọt, kết cấu bánh hoặc câu hỏi bạn muốn gửi cho Chúi..."></textarea>
+    </div>
+
+    <div class="form-status" data-form-status role="status" aria-live="polite" hidden></div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Gửi cho Chúi →</button>
+      <span class="form-note">Mọi góp ý được gửi thẳng về tiệm Chúi.</span>
+    </div>
+  </form>`;
 }
 
 function generateHomeHtml() {
@@ -496,8 +567,38 @@ function generateHomeHtml() {
       </div>
     </section>
 
-    <!-- 06. ONLINE ORDERING CTA BANNER -->
-    <section class="section" id="lien-he">
+    <!-- 06. QUICK FEEDBACK & CONTACT -->
+    <section class="section" id="gop-y">
+      <div class="container contact-split">
+        <div data-reveal>
+          <span class="eyebrow-pill">Góp ý &amp; Liên hệ</span>
+          <h2 class="section-title">Chúi luôn lắng nghe cảm nhận của bạn.</h2>
+          <p class="section-lead">
+            Bạn vừa thưởng thức bánh Protein chuối 70g và muốn góp ý về độ ngọt, độ ẩm hay hương vị? Hoặc cần hỏi thêm về thành phần trước khi đặt? Hãy để lại lời nhắn ngay tại đây.
+          </p>
+          <div class="contact-channels">
+            <div class="contact-channel">
+              <span class="contact-channel__label">Hotline &amp; Zalo</span>
+              <a class="contact-channel__value" href="tel:${BRAND.hotlineRaw}">${BRAND.hotline}</a>
+            </div>
+            <div class="contact-channel">
+              <span class="contact-channel__label">Xưởng nướng</span>
+              <span class="contact-channel__value">${esc(BRAND.address)}</span>
+            </div>
+            <div style="padding-top: 0.25rem;">
+              <a class="menu-card__link" href="/lien-he/">Mở trang Góp ý &amp; Liên hệ đầy đủ →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-card" data-reveal>
+          ${renderFeedbackForm({ idPrefix: 'home-fb', sourceLabel: 'Trang chủ', compact: true })}
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. ONLINE ORDERING CTA BANNER -->
+    <section class="section section--tinted" id="lien-he">
       <div class="container">
         <div class="espresso-banner" data-reveal>
           <span class="eyebrow-pill" style="color: rgba(255,255,255,0.72);">Đặt bánh trực tuyến</span>
@@ -675,6 +776,93 @@ function generateProductHtml(product) {
 </html>`;
 }
 
+function generateContactHtml() {
+  const canonical = `${BRAND.domain}/lien-he/`;
+  const contactPageJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: `Góp ý & Liên hệ — ${BRAND.name}`,
+    description:
+      'Gửi góp ý về hương vị, chất lượng bánh Protein Chuối 70g hoặc liên hệ đặt bánh trực tiếp với Tiệm Bánh Chúi (Hóc Môn, TP.HCM).',
+    url: canonical,
+    inLanguage: 'vi',
+    isPartOf: {
+      '@type': 'WebSite',
+      name: `${BRAND.name} — Bánh Protein Chuối Vani (70g)`,
+      url: `${BRAND.domain}/`,
+    },
+  };
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${BRAND.domain}/` },
+      { '@type': 'ListItem', position: 2, name: 'Góp ý & Liên hệ', item: canonical },
+    ],
+  };
+
+  const head = renderHead({
+    title: 'Góp ý & Liên hệ — Chúi (Bánh Protein Chuối 70g)',
+    description:
+      'Gửi góp ý hương vị, hỏi thông tin dinh dưỡng hoặc liên hệ đặt Bánh Protein Chuối 70g trực tiếp với Tiệm Bánh Chúi qua form online, Zalo và Messenger.',
+    canonical,
+    ogImage: HERO_MEDIA.fallback,
+    ogImageWidth: HERO_MEDIA.width,
+    ogImageHeight: HERO_MEDIA.height,
+    ogImageAlt: HERO_MEDIA.alt,
+    jsonLdScripts: [contactPageJsonLd, breadcrumbJsonLd],
+  });
+
+  return `${head}
+<body>
+  ${renderHeader(false)}
+
+  <main id="main-content" class="container" style="padding-top: 2rem;">
+    <nav class="breadcrumb" aria-label="Đường dẫn">
+      <a href="/">Trang chủ</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Góp ý &amp; Liên hệ</span>
+    </nav>
+
+    <section class="contact-page-hero">
+      <div class="contact-split">
+        <div>
+          <span class="eyebrow-pill">Góp ý &amp; Liên hệ · Tiệm Bánh Chúi</span>
+          <h1 class="section-title" style="font-size: var(--text-2xl);">Gửi góp ý hoặc lời nhắn cho Chúi.</h1>
+          <p class="section-lead">
+            Mỗi mẻ Bánh Protein Chuối 70g đều được Chúi hoàn thiện dựa trên phản hồi thật của khách hàng. Dù là góp ý nhỏ về độ ngọt Stevia, kết cấu bánh hay câu hỏi dinh dưỡng, lời nhắn của bạn sẽ được gửi thẳng về tiệm.
+          </p>
+
+          <div class="contact-channels">
+            <div class="contact-channel">
+              <span class="contact-channel__label">Hotline / Zalo Official</span>
+              <a class="contact-channel__value" href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">${BRAND.hotline} (Nhắn Zalo →)</a>
+            </div>
+            <div class="contact-channel">
+              <span class="contact-channel__label">Facebook Messenger</span>
+              <a class="contact-channel__value" href="${BRAND.messengerUrl}" target="_blank" rel="noopener noreferrer">Tiệm Bánh Chúi →</a>
+            </div>
+            <div class="contact-channel">
+              <span class="contact-channel__label">Xưởng nướng</span>
+              <span class="contact-channel__value">${esc(BRAND.address)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-card" style="background: var(--color-bg-soft);">
+          ${renderFeedbackForm({ idPrefix: 'page-fb', sourceLabel: 'Trang Liên hệ (/lien-he/)', compact: false })}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  ${renderFooter(false)}
+  <script type="module" src="/src/scripts/app.js"></script>
+</body>
+</html>`;
+}
+
 async function generateIcons() {
   const svgPath = path.resolve('public/favicon.svg');
   const svgBuf = await fs.readFile(svgPath);
@@ -697,10 +885,16 @@ async function run() {
     console.log(`Generated san-pham/${product.slug}/index.html`);
   }
 
+  const contactDir = path.resolve('lien-he');
+  await fs.mkdir(contactDir, { recursive: true });
+  await fs.writeFile(path.join(contactDir, 'index.html'), generateContactHtml(), 'utf8');
+  console.log('Generated lien-he/index.html');
+
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: `${BRAND.domain}/`, priority: '1.0' },
     ...PRODUCTS.map((p) => ({ loc: `${BRAND.domain}/san-pham/${p.slug}/`, priority: '0.8' })),
+    { loc: `${BRAND.domain}/lien-he/`, priority: '0.7' },
   ];
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map(

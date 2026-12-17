@@ -101,6 +101,7 @@
         <a class="nav-link" href="#nguyen-lieu">Nguyên liệu</a>
         <a class="nav-link" href="#dinh-duong">Dinh dưỡng</a>
         <a class="nav-link" href="#hoi-dap">Hỏi đáp</a>
+        <a class="nav-link" href="/lien-he/">Góp ý &amp; Liên hệ</a>
       </nav>
       <div style="display:flex;align-items:center;gap:0.65rem;">
         <a class="nav-cta" href="#lien-he">Đặt bánh →</a>
@@ -120,6 +121,7 @@
       <a class="mobile-menu__link" href="#dinh-duong">So sánh dinh dưỡng</a>
       <a class="mobile-menu__link" href="#cau-chuyen">Quy trình nướng</a>
       <a class="mobile-menu__link" href="#hoi-dap">Hỏi đáp</a>
+      <a class="mobile-menu__link" href="/lien-he/">Góp ý &amp; Liên hệ</a>
       <a class="mobile-menu__link" href="#lien-he">Đặt bánh online</a>
     </nav>
     <div class="mobile-menu__foot">
@@ -458,8 +460,78 @@
       </div>
     </section>
 
-    <!-- 06. ONLINE ORDERING CTA BANNER -->
-    <section class="section" id="lien-he">
+    <!-- 06. QUICK FEEDBACK & CONTACT -->
+    <section class="section" id="gop-y">
+      <div class="container contact-split">
+        <div data-reveal>
+          <span class="eyebrow-pill">Góp ý &amp; Liên hệ</span>
+          <h2 class="section-title">Chúi luôn lắng nghe cảm nhận của bạn.</h2>
+          <p class="section-lead">
+            Bạn vừa thưởng thức bánh Protein chuối 70g và muốn góp ý về độ ngọt, độ ẩm hay hương vị? Hoặc cần hỏi thêm về thành phần trước khi đặt? Hãy để lại lời nhắn ngay tại đây.
+          </p>
+          <div class="contact-channels">
+            <div class="contact-channel">
+              <span class="contact-channel__label">Hotline &amp; Zalo</span>
+              <a class="contact-channel__value" href="tel:+84398608803">0398608803</a>
+            </div>
+            <div class="contact-channel">
+              <span class="contact-channel__label">Xưởng nướng</span>
+              <span class="contact-channel__value">Hóc Môn, TP.HCM</span>
+            </div>
+            <div style="padding-top: 0.25rem;">
+              <a class="menu-card__link" href="/lien-he/">Mở trang Góp ý &amp; Liên hệ đầy đủ →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-card" data-reveal>
+          <form class="contact-form" name="gop-y-lien-he" method="POST" action="/lien-he/?sent=1" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form>
+    <input type="hidden" name="form-name" value="gop-y-lien-he">
+    <input type="hidden" name="source" value="Trang chủ">
+    <p class="visually-hidden">
+      <label>Đừng điền ô này nếu bạn là người: <input name="bot-field"></label>
+    </p>
+
+    <div class="form-row-2">
+      <div class="form-field">
+        <label class="form-label" for="home-fb-name">Tên của bạn *</label>
+        <input class="form-input" id="home-fb-name" name="name" type="text" required autocomplete="name" placeholder="Ví dụ: Minh Anh">
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="home-fb-contact">Email hoặc Số điện thoại / Zalo *</label>
+        <input class="form-input" id="home-fb-contact" name="contact" type="text" required placeholder="Để Chúi phản hồi lại cho bạn">
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="home-fb-topic">Chủ đề</label>
+      <select class="form-select" id="home-fb-topic" name="topic">
+        <option value="Góp ý hương vị & chất lượng bánh">Góp ý hương vị &amp; chất lượng bánh</option>
+        <option value="Hỏi thông tin dinh dưỡng / nguyên liệu">Hỏi thông tin dinh dưỡng / nguyên liệu</option>
+        <option value="Tư vấn đặt bánh 70g / hộp mix">Tư vấn đặt bánh 70g / hộp mix</option>
+        <option value="Hợp tác / Khác">Hợp tác / Khác</option>
+      </select>
+    </div>
+    <input type="hidden" name="flavor" value="Chung">
+
+    <div class="form-field">
+      <label class="form-label" for="home-fb-message">Lời nhắn / Góp ý của bạn *</label>
+      <textarea class="form-textarea" id="home-fb-message" name="message" required rows="4" placeholder="Chia sẻ cảm nhận về độ ngọt, kết cấu bánh hoặc câu hỏi bạn muốn gửi cho Chúi..."></textarea>
+    </div>
+
+    <div class="form-status" data-form-status role="status" aria-live="polite" hidden></div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Gửi cho Chúi →</button>
+      <span class="form-note">Mọi góp ý được gửi thẳng về tiệm Chúi.</span>
+    </div>
+  </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. ONLINE ORDERING CTA BANNER -->
+    <section class="section section--tinted" id="lien-he">
       <div class="container">
         <div class="espresso-banner" data-reveal>
           <span class="eyebrow-pill" style="color: rgba(255,255,255,0.72);">Đặt bánh trực tuyến</span>
@@ -508,6 +580,7 @@
         <div>
           <div class="footer-heading">Đặt bánh &amp; Liên hệ</div>
           <ul class="footer-links">
+            <li><a href="/lien-he/">Trang Góp ý &amp; Liên hệ</a></li>
             <li><a href="https://zalo.me/0398608803" target="_blank" rel="noopener noreferrer">Zalo Official (0398608803)</a></li>
             <li><a href="https://m.me/tiembanhchui" target="_blank" rel="noopener noreferrer">Facebook Messenger</a></li>
           </ul>
