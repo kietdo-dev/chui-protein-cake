@@ -232,26 +232,24 @@ function renderFeedbackForm({ idPrefix = 'fb', sourceLabel = 'Trang Liên hệ',
       </select>
     </div>
     <input type="hidden" name="flavor" value="Chung">`
-        : `<div class="form-row-2">
-      <div class="form-field">
-        <label class="form-label" for="${idPrefix}-topic">Chủ đề</label>
-        <select class="form-select" id="${idPrefix}-topic" name="topic">
-          <option value="Góp ý hương vị & chất lượng bánh">Góp ý hương vị &amp; chất lượng bánh</option>
-          <option value="Hỏi thông tin dinh dưỡng / nguyên liệu">Hỏi thông tin dinh dưỡng / nguyên liệu</option>
-          <option value="Tư vấn đặt bánh 70g / hộp mix">Tư vấn đặt bánh 70g / hộp mix</option>
-          <option value="Hợp tác / Khác">Hợp tác / Khác</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label class="form-label" for="${idPrefix}-flavor">Vị bánh bạn quan tâm</label>
-        <select class="form-select" id="${idPrefix}-flavor" name="flavor">
-          <option value="Bánh Protein Chuối Vani (Chủ đạo)">Bánh Protein Chuối Vani (Chủ đạo)</option>
-          <option value="Bánh Protein Chuối Socola">Bánh Protein Chuối Socola</option>
-          <option value="Bánh Protein Chuối Matcha">Bánh Protein Chuối Matcha</option>
-          <option value="Cả 3 vị / Hộp mix">Cả 3 vị / Hộp mix</option>
-          <option value="Chung">Khác / Chung</option>
-        </select>
-      </div>
+        : `<div class="form-field">
+      <label class="form-label" for="${idPrefix}-topic">Chủ đề</label>
+      <select class="form-select" id="${idPrefix}-topic" name="topic">
+        <option value="Góp ý hương vị & chất lượng bánh">Góp ý hương vị &amp; chất lượng bánh</option>
+        <option value="Hỏi thông tin dinh dưỡng / nguyên liệu">Hỏi thông tin dinh dưỡng / nguyên liệu</option>
+        <option value="Tư vấn đặt bánh 70g / hộp mix">Tư vấn đặt bánh 70g / hộp mix</option>
+        <option value="Hợp tác / Khác">Hợp tác / Khác</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="${idPrefix}-flavor">Vị bánh bạn quan tâm</label>
+      <select class="form-select" id="${idPrefix}-flavor" name="flavor">
+        <option value="Bánh Protein Chuối Vani (Chủ đạo)">Bánh Protein Chuối Vani (Chủ đạo)</option>
+        <option value="Bánh Protein Chuối Socola">Bánh Protein Chuối Socola</option>
+        <option value="Bánh Protein Chuối Matcha">Bánh Protein Chuối Matcha</option>
+        <option value="Cả 3 vị / Hộp mix">Cả 3 vị / Hộp mix</option>
+        <option value="Chung">Khác / Chung</option>
+      </select>
     </div>`
     }
 
