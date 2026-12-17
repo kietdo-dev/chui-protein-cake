@@ -83,6 +83,7 @@ function renderHead({ title, description, canonical, ogImage, ogImageWidth = 120
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="google-site-verification" content="E2DBqhOQZ8LuJwEWiys9Q67tMj0glRvNsxWcV0F6eQQ">
   <link rel="canonical" href="${esc(canonical)}">
   <link rel="alternate" hreflang="vi" href="${esc(canonical)}">
   <link rel="alternate" hreflang="x-default" href="${esc(canonical)}">
