@@ -523,25 +523,23 @@ function generateHomeHtml() {
 
 function generateProductHtml(product) {
   const canonical = `${BRAND.domain}/san-pham/${product.slug}/`;
-  const productJsonLd = {
+  const webPageJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Product',
+    '@type': 'WebPage',
     name: `${BRAND.name} — ${product.name}`,
     description: product.shortDesc,
-    image: `${BRAND.domain}${product.image.fallback}`,
-    brand: { '@type': 'Brand', name: BRAND.name },
-    weight: { '@type': 'QuantitativeValue', value: product.netWeightG, unitCode: 'GRM' },
-    nutrition: {
-      '@type': 'NutritionInformation',
-      servingSize: `1 bánh (${product.netWeightG}g)`,
-      calories: `${product.nutritionPerCake.calories} kcal`,
-      proteinContent: `${product.nutritionPerCake.protein} g`,
-      fatContent: `${product.nutritionPerCake.fat} g`,
-      saturatedFatContent: `${product.nutritionPerCake.saturatedFat} g`,
-      carbohydrateContent: `${product.nutritionPerCake.carbs} g`,
-      sugarContent: `${product.nutritionPerCake.sugar} g`,
-      fiberContent: `${product.nutritionPerCake.fiber} g`,
-      sodiumContent: `${product.nutritionPerCake.sodiumMg} mg`,
+    url: canonical,
+    inLanguage: 'vi',
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      url: `${BRAND.domain}${product.image.fallback}`,
+      width: product.image.width,
+      height: product.image.height,
+    },
+    isPartOf: {
+      '@type': 'WebSite',
+      name: `${BRAND.name} — Bánh Protein Chuối Vani (70g)`,
+      url: `${BRAND.domain}/`,
     },
   };
 
@@ -564,7 +562,7 @@ function generateProductHtml(product) {
     ogImageWidth: product.image.width,
     ogImageHeight: product.image.height,
     ogImageAlt: product.image.alt,
-    jsonLdScripts: [productJsonLd, breadcrumbJsonLd],
+    jsonLdScripts: [webPageJsonLd, breadcrumbJsonLd],
   });
 
   const rows = [
