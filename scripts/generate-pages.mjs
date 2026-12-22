@@ -16,6 +16,7 @@ import {
   PROCESS_TIMELINE,
   FAQS,
 } from '../src/data/products.js';
+import { ARTICLES } from '../src/data/articles.js';
 
 const LOGO_SVG = `<svg class="wordmark__icon" width="40" height="40" viewBox="0 0 64 64" fill="none" aria-hidden="true">
   <path d="M12 18H52" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
@@ -132,7 +133,7 @@ function renderHeader(isHome = true) {
         <a class="nav-link" href="${prefix}#dong-banh">3 Vị bánh</a>
         <a class="nav-link" href="${prefix}#nguyen-lieu">Nguyên liệu</a>
         <a class="nav-link" href="${prefix}#dinh-duong">Dinh dưỡng</a>
-        <a class="nav-link" href="${prefix}#hoi-dap">Hỏi đáp</a>
+        <a class="nav-link" href="/goc-dinh-duong/">Góc dinh dưỡng</a>
         <a class="nav-link" href="/lien-he/">Góp ý &amp; Liên hệ</a>
       </nav>
       <div style="display:flex;align-items:center;gap:0.65rem;">
@@ -153,6 +154,7 @@ function renderHeader(isHome = true) {
       <a class="mobile-menu__link" href="${prefix}#dinh-duong">So sánh dinh dưỡng</a>
       <a class="mobile-menu__link" href="${prefix}#cau-chuyen">Quy trình nướng</a>
       <a class="mobile-menu__link" href="${prefix}#hoi-dap">Hỏi đáp</a>
+      <a class="mobile-menu__link" href="/goc-dinh-duong/">Góc dinh dưỡng</a>
       <a class="mobile-menu__link" href="/lien-he/">Góp ý &amp; Liên hệ</a>
       <a class="mobile-menu__link" href="${prefix}#lien-he">Đặt bánh online</a>
     </nav>
@@ -182,6 +184,7 @@ function renderFooter(isHome = true) {
           <ul class="footer-links">
             ${PRODUCTS.map((p) => `<li><a href="/san-pham/${p.slug}/">${esc(p.name)}</a></li>`).join('')}
             <li><a href="${prefix}#dinh-duong">Bảng so sánh dinh dưỡng</a></li>
+            <li><a href="/goc-dinh-duong/">Góc dinh dưỡng &amp; Eat Clean</a></li>
           </ul>
         </div>
         <div>
@@ -603,7 +606,7 @@ function generateHomeHtml() {
           <span class="eyebrow-pill" style="color: rgba(255,255,255,0.72);">Đặt bánh trực tuyến</span>
           <h2 class="espresso-banner__title">Gửi thẳng từ lò nướng của Chúi đến tay bạn.</h2>
           <p class="espresso-banner__desc">
-            Chúi hiện chỉ bán online (hộp 6 bánh 70g vị Vani, hộp theo từng vị hoặc hộp mix đủ 3 vị). Nhắn qua Zalo, Messenger hoặc gọi hotline ${BRAND.hotline} để được tư vấn và hẹn lịch giao.
+            Chúi nướng tươi mỗi ngày và bán trực tuyến — có <strong>Hộp Dùng Thử 3 Vị (3 bánh 70g)</strong> cho khách lần đầu và <strong>Hộp 6 Bánh (420g)</strong> riêng vị Vani hoặc mix đủ 3 vị. Nhắn Zalo, Messenger hoặc gọi ${BRAND.hotline} để Chúi hẹn lịch giao nóng nhé.
           </p>
           <div class="btn-group">
             <a class="btn btn--light" href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">Nhắn Zalo ngay</a>
@@ -883,6 +886,202 @@ function generateContactHtml() {
 </html>`;
 }
 
+function generateBlogIndexHtml() {
+  const canonical = `${BRAND.domain}/goc-dinh-duong/`;
+  const collectionJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `Góc Dinh Dưỡng & Ăn Vặt Lành Mạnh — ${BRAND.name}`,
+    description:
+      'Kiến thức dinh dưỡng dễ áp dụng từ Tiệm Bánh Chúi: ăn vặt 3 giờ chiều văn phòng dưới 200 kcal, bữa nhẹ trước – sau tập gym và so sánh calo bánh chuối yến mạch.',
+    url: canonical,
+    inLanguage: 'vi',
+  };
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${BRAND.domain}/` },
+      { '@type': 'ListItem', position: 2, name: 'Góc dinh dưỡng', item: canonical },
+    ],
+  };
+
+  const head = renderHead({
+    title: 'Góc Dinh Dưỡng & Ăn Vặt Ít Calo — Tiệm Bánh Chúi',
+    description:
+      'Tổng hợp cẩm nang ăn vặt 3 giờ chiều văn phòng không béo, ăn gì trước – sau tập gym và bảng so sánh calo bánh chuối yến mạch 70g từ Tiệm Bánh Chúi.',
+    canonical,
+    ogImage: INGREDIENTS_MEDIA.fallback,
+    ogImageWidth: INGREDIENTS_MEDIA.width,
+    ogImageHeight: INGREDIENTS_MEDIA.height,
+    ogImageAlt: INGREDIENTS_MEDIA.alt,
+    jsonLdScripts: [collectionJsonLd, breadcrumbJsonLd],
+  });
+
+  return `${head}
+<body>
+  ${renderHeader(false)}
+
+  <main id="main-content" class="container" style="padding-top: 2rem;">
+    <nav class="breadcrumb" aria-label="Đường dẫn">
+      <a href="/">Trang chủ</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Góc dinh dưỡng</span>
+    </nav>
+
+    <section class="section" style="padding-top: 1.5rem;">
+      <div class="section-head-center">
+        <span class="eyebrow-pill">Góc dinh dưỡng · Eat Clean thực tế</span>
+        <h1 class="section-title" style="font-size: var(--text-2xl);">Ăn vặt thông minh, rõ ràng từng gam.</h1>
+        <p class="section-lead">
+          Những bài viết ngắn gọn giúp dân văn phòng và người tập luyện chọn đúng bữa phụ dưới 200 kcal, đủ đạm mà vẫn ăn ngon miệng mỗi ngày.
+        </p>
+      </div>
+
+      <div class="blog-grid">
+        ${ARTICLES.map(
+          (a) => `<article class="blog-card">
+            <a class="blog-card__media" href="/goc-dinh-duong/${a.slug}/">
+              <img src="${a.image}" alt="${esc(a.imageAlt)}" loading="lazy" decoding="async">
+            </a>
+            <div class="blog-card__body">
+              <div class="blog-card__meta">${esc(a.category)} · ${esc(a.readTime)}</div>
+              <h2 class="blog-card__title"><a href="/goc-dinh-duong/${a.slug}/">${esc(a.title)}</a></h2>
+              <p class="blog-card__excerpt">${esc(a.excerpt)}</p>
+              <a class="menu-card__link" href="/goc-dinh-duong/${a.slug}/">Đọc chi tiết →</a>
+            </div>
+          </article>`,
+        ).join('')}
+      </div>
+    </section>
+  </main>
+
+  ${renderFooter(false)}
+  <script type="module" src="/src/scripts/app.js"></script>
+</body>
+</html>`;
+}
+
+function generateArticleHtml(article) {
+  const canonical = `${BRAND.domain}/goc-dinh-duong/${article.slug}/`;
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.excerpt,
+    image: `${BRAND.domain}${article.image}`,
+    datePublished: article.published,
+    dateModified: article.published,
+    inLanguage: 'vi',
+    author: { '@type': 'Organization', name: BRAND.fullName, url: BRAND.domain },
+    publisher: { '@type': 'Organization', name: BRAND.fullName, url: BRAND.domain },
+    mainEntityOfPage: canonical,
+  };
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${BRAND.domain}/` },
+      { '@type': 'ListItem', position: 2, name: 'Góc dinh dưỡng', item: `${BRAND.domain}/goc-dinh-duong/` },
+      { '@type': 'ListItem', position: 3, name: article.shortTitle, item: canonical },
+    ],
+  };
+
+  const head = renderHead({
+    title: `${article.title} — Chúi`,
+    description: article.excerpt,
+    canonical,
+    ogImage: article.image,
+    ogImageWidth: 1200,
+    ogImageHeight: 900,
+    ogImageAlt: article.imageAlt,
+    jsonLdScripts: [articleJsonLd, breadcrumbJsonLd],
+  });
+
+  const others = ARTICLES.filter((a) => a.slug !== article.slug);
+
+  return `${head}
+<body>
+  ${renderHeader(false)}
+
+  <main id="main-content" class="container" style="padding-top: 2rem;">
+    <nav class="breadcrumb" aria-label="Đường dẫn">
+      <a href="/">Trang chủ</a>
+      <span aria-hidden="true">/</span>
+      <a href="/goc-dinh-duong/">Góc dinh dưỡng</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">${esc(article.shortTitle)}</span>
+    </nav>
+
+    <article class="article-shell">
+      <header class="article-head">
+        <span class="eyebrow-pill">${esc(article.category)} · ${esc(article.readTime)}</span>
+        <h1 class="article-title">${esc(article.title)}</h1>
+        <p class="article-intro">${esc(article.intro)}</p>
+        <div class="article-cover">
+          <img src="${article.image}" alt="${esc(article.imageAlt)}" loading="eager">
+        </div>
+      </header>
+
+      <div class="article-prose">
+        ${article.sections
+          .map((sec) => {
+            const parts = [`<h2>${esc(sec.heading)}</h2>`];
+            if (sec.paragraphs) {
+              for (const p of sec.paragraphs) parts.push(`<p>${esc(p)}</p>`);
+            }
+            if (sec.bullets) {
+              parts.push(`<ul>${sec.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`);
+            }
+            if (sec.table) {
+              parts.push(`<div class="table-wrap"><table class="compare-table">
+                <thead><tr>${sec.table.headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
+                <tbody>${sec.table.rows
+                  .map((row, idx) => `<tr${idx === 0 ? ' style="font-weight:500;"' : ''}>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`)
+                  .join('')}</tbody>
+              </table></div>`);
+            }
+            return parts.join('\n');
+          })
+          .join('\n')}
+      </div>
+
+      <aside class="article-cta">
+        <div>
+          <span class="eyebrow-pill">Gợi ý từ lò nướng Chúi</span>
+          <h3>Muốn ăn thử cả 3 vị Bánh Protein Chuối 70g?</h3>
+          <p>
+            Khách lần đầu có thể đặt <strong>Hộp Dùng Thử 3 Vị (3 bánh: Vani 15g đạm · Socola 14g đạm · Matcha 13g đạm)</strong> hoặc <strong>Hộp 6 Bánh</strong> nướng tươi mỗi ngày tại Hóc Môn, TP.HCM.
+          </p>
+        </div>
+        <div class="btn-group" style="justify-content: flex-start;">
+          <a class="btn btn--primary" href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">Đặt hộp thử qua Zalo →</a>
+          <a class="btn btn--secondary" href="/san-pham/banh-protein-chuoi-vani/">Xem chi tiết vị Vani</a>
+        </div>
+      </aside>
+
+      <section class="article-related">
+        <h2 style="font-size: var(--text-lg); margin-bottom: 1rem;">Đọc thêm tại Góc dinh dưỡng</h2>
+        <div class="article-related__grid">
+          ${others
+            .map(
+              (o) => `<a class="article-related__card" href="/goc-dinh-duong/${o.slug}/">
+                <span>${esc(o.category)}</span>
+                <strong>${esc(o.title)}</strong>
+              </a>`,
+            )
+            .join('')}
+        </div>
+      </section>
+    </article>
+  </main>
+
+  ${renderFooter(false)}
+  <script type="module" src="/src/scripts/app.js"></script>
+</body>
+</html>`;
+}
+
 async function generateIcons() {
   const svgPath = path.resolve('public/favicon.svg');
   const svgBuf = await fs.readFile(svgPath);
@@ -910,10 +1109,25 @@ async function run() {
   await fs.writeFile(path.join(contactDir, 'index.html'), generateContactHtml(), 'utf8');
   console.log('Generated lien-he/index.html');
 
+  const blogBaseDir = path.resolve('goc-dinh-duong');
+  await fs.rm(blogBaseDir, { recursive: true, force: true });
+  await fs.mkdir(blogBaseDir, { recursive: true });
+  await fs.writeFile(path.join(blogBaseDir, 'index.html'), generateBlogIndexHtml(), 'utf8');
+  console.log('Generated goc-dinh-duong/index.html');
+
+  for (const article of ARTICLES) {
+    const dir = path.join(blogBaseDir, article.slug);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'index.html'), generateArticleHtml(article), 'utf8');
+    console.log(`Generated goc-dinh-duong/${article.slug}/index.html`);
+  }
+
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: `${BRAND.domain}/`, priority: '1.0' },
     ...PRODUCTS.map((p) => ({ loc: `${BRAND.domain}/san-pham/${p.slug}/`, priority: '0.8' })),
+    { loc: `${BRAND.domain}/goc-dinh-duong/`, priority: '0.8' },
+    ...ARTICLES.map((a) => ({ loc: `${BRAND.domain}/goc-dinh-duong/${a.slug}/`, priority: '0.7' })),
     { loc: `${BRAND.domain}/lien-he/`, priority: '0.7' },
   ];
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls

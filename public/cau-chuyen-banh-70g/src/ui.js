@@ -59,6 +59,8 @@ const tasteCard = document.getElementById('taste-card');
 const endOverlay = document.getElementById('end-overlay');
 const endGrid = document.getElementById('end-grid');
 const btnReplay = document.getElementById('btn-replay');
+const btnCopyCode = document.getElementById('btn-copy-code');
+const btnShareStory = document.getElementById('btn-share-story');
 const btnPrev = document.getElementById('btn-prev');
 const btnNext = document.getElementById('btn-next');
 const pageBadge = document.getElementById('page-badge');
@@ -546,6 +548,46 @@ btnReplay.addEventListener('click', () => {
   story.restartStory();
   syncSpreadUI();
 });
+
+if (btnCopyCode) {
+  btnCopyCode.addEventListener('click', async () => {
+    unlockAudio();
+    playChime([74, 79, 83]);
+    try {
+      await navigator.clipboard.writeText('CHUI3D');
+      btnCopyCode.querySelector('span').textContent = '✓ Đã chép mã CHUI3D!';
+    } catch {
+      btnCopyCode.querySelector('span').textContent = 'Mã: CHUI3D';
+    }
+    setTimeout(() => {
+      btnCopyCode.querySelector('span').textContent = '📋 Chép mã CHUI3D';
+    }, 2800);
+  });
+}
+
+if (btnShareStory) {
+  btnShareStory.addEventListener('click', async () => {
+    unlockAudio();
+    playFlap('share', true, 0.35);
+    const shareUrl = window.location.origin + '/cau-chuyen-banh-70g/';
+    const shareData = {
+      title: 'Chúi & Chiếc Bánh 70g — Sách Nổi 3D Tiệm Bánh Chúi',
+      text: 'Mở cuốn sách giấy nổi 3D dễ thương của Tiệm Bánh Chúi ở Hóc Môn nè — đọc tới trang cuối có quà tặng bánh 70g đó!',
+      url: shareUrl,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        btnShareStory.querySelector('span').textContent = '✓ Đã chép link sách!';
+        setTimeout(() => {
+          btnShareStory.querySelector('span').textContent = '📤 Rủ bạn đọc';
+        }, 2800);
+      }
+    } catch { /* user cancelled share sheet */ }
+  });
+}
 
 // Keyboard shortcuts (ArrowLeft / ArrowRight / Escape)
 addEventListener('keydown', (e) => {

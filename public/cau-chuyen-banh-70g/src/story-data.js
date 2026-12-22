@@ -146,7 +146,7 @@ export const SPREADS = [
     badge: 'Bìa',
     mood: 'day',
     camera: { target: [-30.6, 1.9, 4.2], dist: 38.5, pitch: 45, yaw: -14 },
-    caption: 'Ngày xửa ngày xưa ở góc bếp nhỏ Hóc Môn, có một chú bánh chuối tên là Bé Chúi… Mở sách để đi cùng bạn ấy nhé!',
+    caption: 'Ngày xửa ngày xưa ở góc bếp nhỏ Hóc Môn, có một chú bánh chuối tên là Bé Chúi… Mở sách đi cùng bạn ấy để nhận món quà nhỏ ở trang cuối nhé!',
     photo: null,
   },
   {
@@ -283,7 +283,7 @@ export const SPREADS = [
     badge: 'Hết',
     mood: 'golden',
     camera: { target: [33.5, 2.4, -4.2], dist: 45, pitch: 46, yaw: 0 },
-    caption: 'Hết truyện rồi! Hộp 6 bánh 70g nướng tươi mỗi ngày tại Hóc Môn, TP.HCM. Chạm từng ảnh để xem thành phần hoặc nhắn Chúi đặt bánh nhé!',
+    caption: 'Hết truyện rồi! Chạm mã CHUI3D để nhận quà khi đặt Hộp Dùng Thử 3 Vị hoặc Hộp 6 Bánh nướng tươi tại Hóc Môn, TP.HCM nhé!',
     photo: null,
   },
 ];

@@ -54,7 +54,7 @@ export const PRODUCTS = [
     accentColor: '#9E3F20',
     badge: 'Chủ đạo · 15g Đạm',
     netWeightG: 70,
-    packSize: '1 bánh 70g (hộp 6 bánh 420g)',
+    packSize: '1 bánh 70g (Hộp dùng thử 3 vị 210g · Hộp 6 bánh 420g)',
     shelfLife: 'Tối đa 7 ngày kể từ ngày nướng (3 ngày ở nhiệt độ phòng mát, 7 ngày trong ngăn mát tủ lạnh 2–6°C).',
     storage: 'Bảo quản nơi khô ráo, thoáng mát, tránh nắng trực tiếp. Ngon hơn khi giữ ngăn mát tủ lạnh và dùng hết trong 24 giờ sau khi mở bao bì.',
     howToEnjoy: 'Phù hợp nhất cho bữa sáng nhanh, bữa phụ văn phòng hoặc trước/sau buổi tập. Vị chuối nướng quyện vani tự nhiên rất dễ ăn, hợp dùng cùng cà phê đen hoặc sữa hạt không đường; có thể hâm ấm 8–10 giây để hương vani dậy thơm hơn.',
@@ -98,7 +98,7 @@ export const PRODUCTS = [
     accentColor: '#241C18',
     badge: '14g Đạm',
     netWeightG: 70,
-    packSize: '1 bánh 70g (hộp 6 bánh 420g)',
+    packSize: '1 bánh 70g (Hộp dùng thử 3 vị 210g · Hộp 6 bánh 420g)',
     shelfLife: 'Tối đa 7 ngày kể từ ngày nướng (3 ngày ở nhiệt độ phòng mát, 7 ngày trong ngăn mát tủ lạnh 2–6°C).',
     storage: 'Bảo quản nơi khô ráo, thoáng mát, tránh nắng trực tiếp. Ngon hơn khi giữ ngăn mát tủ lạnh và dùng trong 24 giờ sau khi mở bao bì.',
     howToEnjoy: 'Ăn trực tiếp ngay sau khi mở gói để cảm nhận độ dẻo đặc trưng của bánh Protein chuối socola. Có thể hâm ấm 8–10 giây trong lò vi sóng để cốt socola thơm dậy hơn.',
@@ -142,7 +142,7 @@ export const PRODUCTS = [
     accentColor: '#384935',
     badge: '13g Đạm',
     netWeightG: 70,
-    packSize: '1 bánh 70g (hộp 6 bánh 420g)',
+    packSize: '1 bánh 70g (Hộp dùng thử 3 vị 210g · Hộp 6 bánh 420g)',
     shelfLife: 'Tối đa 7 ngày kể từ ngày nướng (3 ngày ở nhiệt độ phòng mát, 7 ngày trong ngăn mát tủ lạnh 2–6°C).',
     storage: 'Bảo quản nơi khô ráo, tránh ánh nắng trực tiếp để giữ màu xanh tự nhiên của bột trà matcha. Dùng hết trong 24 giờ sau khi mở gói.',
     howToEnjoy: 'Ngon nhất khi để mát ở 8–12°C hoặc dùng vào giờ xế chiều cùng một tách trà ấm không đường.',
@@ -273,8 +273,8 @@ export const FAQS = [
     answer: 'Cả 3 vị Bánh Protein Chuối (Vani, Socola, Matcha) đều dùng trứng gà tươi, đạm từ sữa bò (whey & casein) và bơ lạt nên phù hợp với người ăn chay có trứng sữa (ovo-lacto vegetarian), nhưng chưa phù hợp với người thuần chay (vegan) hoặc dị ứng đạm sữa bò.',
   },
   {
-    question: 'Tôi có thể đặt mua bánh của Chúi bằng cách nào?',
-    answer: 'Hiện tại Chúi chỉ bán trực tuyến để đảm bảo mỗi hộp bánh gửi đi đều là mẻ nướng mới nhất trong ngày. Bạn có thể nhắn trực tiếp qua Zalo Official, Facebook Messenger hoặc gọi hotline 0398608803 để chọn hộp 6 bánh Vani (420g), hộp theo từng vị hoặc hộp mix đủ 3 vị.',
+    question: 'Tôi có thể đặt mua bánh của Chúi bằng cách nào? Có hộp ăn thử không?',
+    answer: 'Hiện tại Chúi chỉ bán trực tuyến để đảm bảo mỗi hộp bánh gửi đi đều là mẻ nướng mới nhất trong ngày. Khách lần đầu có thể chọn Hộp Dùng Thử 3 Vị (3 bánh 70g: Vani, Socola, Matcha) hoặc Hộp 6 Bánh (420g — riêng vị Vani hoặc mix 3 vị) bằng cách nhắn Zalo, Facebook Messenger hoặc gọi hotline 0398608803.',
   },
 ];
 

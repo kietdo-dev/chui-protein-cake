@@ -602,6 +602,52 @@ canvas {
   pointer-events: auto;
 }
 
+/* Secret Gift Ticket on Ending Spread */
+.gift-ticket {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  width: min(740px, 100%);
+  padding: 0.72rem 1.05rem;
+  background: var(--fibre), #fbf1d6;
+  border-radius: 10px 14px 12px 10px;
+  box-shadow: var(--paper-shadow);
+  border: 2px dashed rgb(184 90 50 / 0.45);
+  transform: rotate(-0.5deg);
+  pointer-events: auto;
+}
+.gift-ticket__info {
+  flex: 1 1 260px;
+}
+.gift-ticket__tag {
+  display: inline-block;
+  font-family: 'Baloo 2', 'Nunito', serif;
+  font-weight: 800;
+  font-size: 0.84rem;
+  color: var(--accent-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.gift-ticket__desc {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.38;
+  color: var(--ink);
+}
+.gift-ticket__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+}
+.pen-code {
+  background:
+    repeating-linear-gradient(-48deg, transparent 0 7px, rgb(184 90 50 / 0.06) 7px 9px),
+    var(--fibre),
+    #f9e5a6;
+}
+
 /* ---- Bottom Navigation & Tilted Cardstock Caption Bar ---- */
 .hud-bot {
   position: fixed;
@@ -878,6 +924,18 @@ canvas {
     min-height: 40px;
     padding: 0.42rem 0.78rem;
     font-size: 0.95rem;
+  }
+  .gift-ticket {
+    padding: 0.62rem 0.78rem;
+    gap: 0.55rem;
+  }
+  .gift-ticket__desc {
+    font-size: 0.82rem;
+  }
+  .gift-ticket__actions .pen {
+    min-height: 36px;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.86rem;
   }
   .modal-grid {
     grid-template-columns: 1fr;
