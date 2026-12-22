@@ -645,7 +645,9 @@ export function buildChuiWorld() {
   // Camera controller
   const DEG = Math.PI / 180;
   H.setCameraController((time, dt, ctx) => {
-    const k = 1 - Math.exp(-Math.min(dt, 0.05) * 4.4);
+    const stepDt = Math.min(dt, 0.05);
+    // Calm storybook page-turn camera glide
+    const k = 1 - Math.exp(-stepDt * 2.6);
     camCur.tx += (camGoal.tx - camCur.tx) * k;
     camCur.ty += (camGoal.ty - camCur.ty) * k;
     camCur.tz += (camGoal.tz - camCur.tz) * k;
@@ -659,8 +661,8 @@ export function buildChuiWorld() {
     const dist = camCur.dist * distScale;
 
     // Gentle hand-set tripod breathing drift
-    const driftX = Math.sin(time * 0.42) * 0.18;
-    const driftY = Math.cos(time * 0.56) * 0.09;
+    const driftX = Math.sin(time * 0.35) * 0.14;
+    const driftY = Math.cos(time * 0.45) * 0.07;
     const yawRad = camCur.yaw * DEG;
     const pitRad = camCur.pitch * DEG;
 
@@ -676,23 +678,33 @@ export function buildChuiWorld() {
 
     // Smooth mood blending
     if (moodT < 1) {
-      moodT = Math.min(1, moodT + dt * 1.35);
+      moodT = Math.min(1, moodT + stepDt * 1.1);
       const ease = moodT * moodT * (3 - 2 * moodT);
       H.mixMood(moodFrom, moodTo, ease);
     }
 
-    // Smoothly glide Bé Chúi hero between spread positions
-    const hk = 1 - Math.exp(-Math.min(dt, 0.05) * 5.2);
-    heroCur.x += (heroGoal.x - heroCur.x) * hk;
-    heroCur.z += (heroGoal.z - heroCur.z) * hk;
-    heroCur.yaw += (heroGoal.yaw - heroCur.yaw) * hk;
+    // Calm, natural speed-clamped stroll for Bé Chúi between scenes (never zips or teleports!)
+    const dx = heroGoal.x - heroCur.x;
+    const dz = heroGoal.z - heroCur.z;
+    const rem = Math.hypot(dx, dz);
+    let heroSpeed = 0;
+    if (rem > 0.02 && stepDt > 0) {
+      const maxSpeed = 6.2; // gentle storybook stroll (units/sec)
+      const desiredSpeed = Math.min(maxSpeed, rem * 1.65);
+      const step = Math.min(rem, desiredSpeed * stepDt);
+      heroCur.x += (dx / rem) * step;
+      heroCur.z += (dz / rem) * step;
+      heroSpeed = step / stepDt;
+    }
+    const yk = 1 - Math.exp(-stepDt * 3.2);
+    heroCur.yaw += (heroGoal.yaw - heroCur.yaw) * yk;
     beChuiHandle.group.position.x = heroCur.x;
     beChuiHandle.group.position.z = heroCur.z;
     beChuiHandle.group.rotation.y = heroCur.yaw;
 
-    // Update mascot animations
-    coverChui.node.userData.anim.update(dt, time);
-    beChui.node.userData.anim.update(dt, time);
+    // Update mascot animations with live walking cadence
+    coverChui.node.userData.anim.update(stepDt, time, 0);
+    beChui.node.userData.anim.update(stepDt, time, heroSpeed);
 
     // Easter egg baker pop-up spring
     if (bakerPop > 0) {

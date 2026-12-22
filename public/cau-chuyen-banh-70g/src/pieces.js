@@ -311,47 +311,63 @@ export function makeBeChui(H, seed = 201, { scale = 1 } = {}) {
     barbellGroup,
     mode: 'idle',
     t: 0,
+    walkPhase: 0,
     setMode(m) {
       this.mode = m;
       this.t = 0;
     },
-    update(dt, time) {
+    update(dt, time, walkSpeed = 0) {
       this.t += dt;
-      // Gentle breathing idle
-      let y = Math.sin(time * 2.4) * 0.03;
-      let rotZ = Math.sin(time * 1.5) * 0.025;
-      let barY = 1.86 + Math.sin(time * 2.4 - 0.5) * 0.03;
+      const walking = Math.min(1, walkSpeed / 3.2);
+      this.walkPhase += walkSpeed * dt * 2.2;
+
+      // Calm storybook breathing idle
+      let y = Math.sin(time * 1.45) * 0.025;
+      let rotZ = Math.sin(time * 0.95) * 0.018;
+      let barY = 1.86 + Math.sin(time * 1.45 - 0.5) * 0.022;
       let barRot = 0;
+      let legL = 0;
+      let legR = 0;
+
+      if (walking > 0.04) {
+        // Gentle toy-like strolling gait as Bé Chúi walks along the storybook path
+        y += Math.abs(Math.sin(this.walkPhase)) * 0.14 * walking;
+        rotZ += Math.sin(this.walkPhase) * 0.045 * walking;
+        legL = Math.sin(this.walkPhase) * 0.34 * walking;
+        legR = -legL;
+      }
 
       if (this.mode === 'droop') {
-        y = -0.14;
-        rotZ = -0.14 + Math.sin(time * 1.6) * 0.02;
-        barY = 1.52;
-        barRot = -0.12;
+        y = -0.12;
+        rotZ = -0.12 + Math.sin(time * 1.1) * 0.018;
+        barY = 1.56;
+        barRot = -0.1;
       } else if (this.mode === 'shake') {
-        const k = Math.max(0, 1 - this.t / 0.85);
-        rotZ = Math.sin(this.t * 24) * 0.16 * k;
-        y = Math.abs(Math.sin(this.t * 10)) * 0.16 * k;
-        if (this.t > 0.9) this.mode = 'idle';
+        const k = Math.max(0, 1 - this.t / 1.05);
+        rotZ = Math.sin(this.t * 15) * 0.13 * k;
+        y = Math.abs(Math.sin(this.t * 7)) * 0.12 * k;
+        if (this.t > 1.1) this.mode = 'idle';
       } else if (this.mode === 'hop') {
-        const u = Math.min(1, this.t / 0.52);
-        y = Math.sin(u * Math.PI) * 0.78;
-        barY = 1.86 + Math.sin(u * Math.PI) * 0.25;
-        rotZ = Math.sin(u * Math.PI * 2) * 0.08;
+        const u = Math.min(1, this.t / 0.78);
+        y = Math.sin(u * Math.PI) * 0.62;
+        barY = 1.86 + Math.sin(u * Math.PI) * 0.2;
+        rotZ = Math.sin(u * Math.PI * 2) * 0.06;
         if (u >= 1) this.mode = 'idle';
       } else if (this.mode === 'celebrate') {
-        y = Math.abs(Math.sin(time * 5.6)) * 0.58;
-        barY = 1.92 + Math.abs(Math.sin(time * 5.6)) * 0.34;
-        rotZ = Math.sin(time * 5.6) * 0.09;
-        barRot = Math.sin(time * 5.6) * 0.06;
+        y = Math.abs(Math.sin(time * 3.1)) * 0.42;
+        barY = 1.9 + Math.abs(Math.sin(time * 3.1)) * 0.26;
+        rotZ = Math.sin(time * 3.1) * 0.065;
+        barRot = Math.sin(time * 3.1) * 0.045;
+        legL = Math.sin(time * 3.1) * 0.2;
+        legR = -legL;
       }
 
       rig.position.y = y;
       rig.rotation.z = rotZ;
       barbellGroup.position.y = barY;
       barbellGroup.rotation.z = barRot;
-      legs[0].rotation.x = this.mode === 'celebrate' ? Math.sin(time * 5.6) * 0.28 : 0;
-      legs[1].rotation.x = this.mode === 'celebrate' ? -Math.sin(time * 5.6) * 0.28 : 0;
+      legs[0].rotation.x = legL;
+      legs[1].rotation.x = legR;
     },
   };
 

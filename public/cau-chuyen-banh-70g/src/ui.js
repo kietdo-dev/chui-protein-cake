@@ -356,7 +356,7 @@ function handleTap(id, target) {
   if (id === 'p1-chui') {
     story.triggerP1Inspect();
     playFlap('p1-chui', true, 0.36);
-    showSpeech({ followHero: true, x: target.x, y: target.y + 1.8, z: target.z }, 'Bánh thường 245 kcal mà chỉ 3,2g đạm lận!', '#fbe4dc');
+    showSpeech({ followHero: true, x: target.x, y: target.y + 1.8, z: target.z }, 'Ước gì có chiếc bánh chuối mềm ấm nhẹ bụng nhỉ!', '#fbe4dc');
     capText.textContent = sp.captionDone;
     rebuildTapzones();
     return;
@@ -389,17 +389,11 @@ function handleTap(id, target) {
   }
 
   if (id === 'p3-banana') {
-    if (story.isCompleted('p3')) {
-      playChime([74, 79]);
-      showSpeech({ x: target.x, y: target.y + 1.6, z: target.z }, '38% chuối chín Laba & vani Madagascar thật!', '#f9e7a8');
-      return;
-    }
-    openQuiz(sp.quiz, () => {
-      story.triggerP3Solved();
-      capText.textContent = sp.captionDone;
-      showSpeech({ x: target.x, y: target.y + 1.6, z: target.z }, 'Ngọt thanh từ chuối Laba & Stevia!', '#d8ecc4');
-      rebuildTapzones();
-    });
+    story.triggerP3Solved();
+    playChime([72, 76, 79, 84]);
+    capText.textContent = sp.captionDone;
+    showSpeech({ x: target.x, y: target.y + 1.6, z: target.z }, 'Chuối Laba chín thơm ngọt dịu quá đi!', '#f9e7a8', 3600);
+    rebuildTapzones();
     return;
   }
 
@@ -449,18 +443,12 @@ function handleTap(id, target) {
   }
 
   if (id === 'p7-box') {
-    if (story.isCompleted('p7')) {
-      playChime([74, 79]);
-      showSpeech({ x: target.x, y: target.y + 1.8, z: target.z }, 'Hộp 6 bánh 70g — 0% chất bảo quản!', '#d8ecc4');
-      return;
-    }
-    openQuiz(sp.quiz, () => {
-      story.triggerP7Solved();
-      playFlap('box-open', true, 0.5);
-      capText.textContent = sp.captionDone;
-      showSpeech({ x: target.x, y: target.y + 2.0, z: target.z }, 'Nướng tươi mỗi ngày — ngon nhất trong 7 ngày!', '#d8ecc4', 3800);
-      rebuildTapzones();
-    });
+    story.triggerP7Solved();
+    playFlap('box-open', true, 0.5);
+    playChime([72, 76, 79, 84]);
+    capText.textContent = sp.captionDone;
+    showSpeech({ x: target.x, y: target.y + 2.0, z: target.z }, 'Thắt nơ xong rồi — tươi ngon trọn 7 ngày!', '#d8ecc4', 3800);
+    rebuildTapzones();
     return;
   }
 
