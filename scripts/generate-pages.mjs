@@ -132,9 +132,9 @@ function renderHeader(isHome = true) {
       <nav class="nav-desktop" aria-label="Điều hướng chính">
         <a class="nav-link" href="${prefix}#dong-banh">3 Vị bánh</a>
         <a class="nav-link" href="${prefix}#nguyen-lieu">Nguyên liệu</a>
-        <a class="nav-link" href="${prefix}#dinh-duong">Dinh dưỡng</a>
+        <a class="nav-link" href="/tinh-dam/">Tính đạm</a>
         <a class="nav-link" href="/goc-dinh-duong/">Góc dinh dưỡng</a>
-        <a class="nav-link" href="/lien-he/">Góp ý &amp; Liên hệ</a>
+        <a class="nav-link" href="/lien-he/">Liên hệ</a>
       </nav>
       <div style="display:flex;align-items:center;gap:0.65rem;">
         <a class="nav-cta" href="${prefix}#lien-he">Đặt bánh →</a>
@@ -154,6 +154,7 @@ function renderHeader(isHome = true) {
       <a class="mobile-menu__link" href="${prefix}#dinh-duong">So sánh dinh dưỡng</a>
       <a class="mobile-menu__link" href="${prefix}#cau-chuyen">Quy trình nướng</a>
       <a class="mobile-menu__link" href="${prefix}#hoi-dap">Hỏi đáp</a>
+      <a class="mobile-menu__link" href="/tinh-dam/">Tính lượng đạm &amp; calo</a>
       <a class="mobile-menu__link" href="/goc-dinh-duong/">Góc dinh dưỡng</a>
       <a class="mobile-menu__link" href="/lien-he/">Góp ý &amp; Liên hệ</a>
       <a class="mobile-menu__link" href="${prefix}#lien-he">Đặt bánh online</a>
@@ -184,6 +185,7 @@ function renderFooter(isHome = true) {
           <ul class="footer-links">
             ${PRODUCTS.map((p) => `<li><a href="/san-pham/${p.slug}/">${esc(p.name)}</a></li>`).join('')}
             <li><a href="${prefix}#dinh-duong">Bảng so sánh dinh dưỡng</a></li>
+            <li><a href="/tinh-dam/">Công cụ tính đạm mỗi ngày</a></li>
             <li><a href="/goc-dinh-duong/">Góc dinh dưỡng &amp; Eat Clean</a></li>
           </ul>
         </div>
@@ -1082,6 +1084,224 @@ function generateArticleHtml(article) {
 </html>`;
 }
 
+function generateMacroToolHtml() {
+  const canonical = `${BRAND.domain}/tinh-dam/`;
+  const appJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Công cụ Tính Lượng Đạm (Protein) & Calo Mỗi Ngày — Tiệm Bánh Chúi',
+    description:
+      'Tính nhanh lượng đạm (protein) và calo cần nạp mỗi ngày theo cân nặng, chiều cao và mục tiêu giảm mỡ, giữ dáng hay tăng cơ — kèm xuất ảnh thẻ 9:16 khoe Story.',
+    url: canonical,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'All',
+    inLanguage: 'vi',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
+  };
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${BRAND.domain}/` },
+      { '@type': 'ListItem', position: 2, name: 'Tính lượng đạm mỗi ngày', item: canonical },
+    ],
+  };
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Mỗi ngày cần ăn bao nhiêu gam đạm (protein) để giảm mỡ giữ cơ?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Người trưởng thành giữ dáng cần khoảng 1,5g đạm/kg cân nặng mỗi ngày. Nếu đang giảm mỡ giữ cơ nên giữ khoảng 1,8g/kg và tăng cơ săn chắc khoảng 2,0g/kg cân nặng.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Công cụ tính calo của Chúi dùng công thức nào?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Công cụ sử dụng phương trình Mifflin-St Jeor chuẩn dinh dưỡng quốc tế để ước tính BMR và TDEE theo giới tính, tuổi, chiều cao, cân nặng và mức độ vận động hàng tuần.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: '1 Bánh Protein Chuối 70g của Chúi tương đương bao nhiêu quả trứng?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Một quả trứng gà cỡ vừa có khoảng 6g đạm. Một Bánh Protein Chuối Vani 70g của Chúi đạt 15g đạm (chỉ 157 kcal, 4g đường), tương đương khoảng 2,5 quả trứng gà nhưng mềm ẩm, thơm vani và mở gói ăn ngay.',
+        },
+      },
+    ],
+  };
+
+  const head = renderHead({
+    title: 'Tính Lượng Đạm (Protein) & Calo Cần Nạp Mỗi Ngày — Chúi',
+    description:
+      'Công cụ miễn phí tính lượng đạm (protein) và calo TDEE mỗi ngày trong 10 giây cho người văn phòng & tập gym, gợi ý bữa xế dưới 200 kcal và xuất ảnh thẻ 9:16 khoe Story.',
+    canonical,
+    ogImage: HERO_MEDIA.fallback,
+    ogImageWidth: HERO_MEDIA.width,
+    ogImageHeight: HERO_MEDIA.height,
+    ogImageAlt: 'Công cụ tính lượng đạm và calo mỗi ngày — Tiệm Bánh Chúi',
+    jsonLdScripts: [appJsonLd, breadcrumbJsonLd, faqJsonLd],
+  });
+
+  return `${head}
+<body>
+  ${renderHeader(false)}
+
+  <main id="main-content" class="container" style="padding-top: 2rem;">
+    <nav class="breadcrumb" aria-label="Đường dẫn">
+      <a href="/">Trang chủ</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Tính lượng đạm &amp; calo</span>
+    </nav>
+
+    <section class="macro-hero">
+      <div class="section-head-center" style="margin-bottom: 2.25rem;">
+        <span class="eyebrow-pill">Công cụ miễn phí · 10 giây ra kết quả</span>
+        <h1 class="section-title" style="font-size: var(--text-2xl);">Tính lượng đạm &amp; calo mỗi ngày của bạn.</h1>
+        <p class="section-lead">
+          Nhập nhanh vài thông số cơ bản để biết mục tiêu protein hằng ngày, nhận gợi ý vị Bánh Protein Chuối 70g hợp gu nhất và tải thẻ 9:16 siêu xinh khoe Story!
+        </p>
+      </div>
+
+      <div class="macro-grid" data-macro-tool>
+        <!-- Left: Inputs + Live Numeric Results -->
+        <div class="macro-panel">
+          <div class="macro-form">
+            <div class="macro-field">
+              <span class="form-label">Giới tính</span>
+              <div class="seg-group" role="group" aria-label="Chọn giới tính">
+                <button class="seg-btn is-active" type="button" data-sex="female">Nữ</button>
+                <button class="seg-btn" type="button" data-sex="male">Nam</button>
+              </div>
+            </div>
+
+            <div class="macro-field">
+              <div class="macro-label-row">
+                <label class="form-label" for="m-weight">Cân nặng hiện tại (kg)</label>
+                <input class="macro-num" id="m-weight" type="number" min="35" max="140" value="56">
+              </div>
+              <input class="macro-range" id="m-weight-range" type="range" min="38" max="115" value="56" aria-label="Thanh trượt cân nặng">
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label class="form-label" for="m-height">Chiều cao (cm)</label>
+                <input class="form-input" id="m-height" type="number" min="130" max="210" value="162">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="m-age">Độ tuổi</label>
+                <input class="form-input" id="m-age" type="number" min="15" max="80" value="26">
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="m-activity">Mức độ vận động hàng tuần</label>
+              <select class="form-select" id="m-activity">
+                <option value="1.2">Văn phòng · Ít vận động</option>
+                <option value="1.375" selected>Tập nhẹ 1–3 buổi/tuần (đi bộ, yoga, gym nhẹ)</option>
+                <option value="1.55">Tập đều 3–5 buổi/tuần (gym, chạy bộ, pilates)</option>
+                <option value="1.725">Tập nặng 6–7 buổi/tuần</option>
+              </select>
+            </div>
+
+            <div class="macro-field">
+              <span class="form-label">Mục tiêu của bạn</span>
+              <div class="seg-group seg-group--3" role="group" aria-label="Chọn mục tiêu">
+                <button class="seg-btn is-active" type="button" data-goal="cut">Giảm mỡ</button>
+                <button class="seg-btn" type="button" data-goal="maintain">Giữ dáng</button>
+                <button class="seg-btn" type="button" data-goal="gain">Tăng cơ</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="m-name">Tên / Biệt danh in lên thẻ Story (tuỳ chọn)</label>
+              <input class="form-input" id="m-name" type="text" maxlength="22" placeholder="Ví dụ: Minh Anh, Tuấn Gym...">
+            </div>
+          </div>
+
+          <div class="macro-result-box" aria-live="polite">
+            <div class="macro-persona" id="out-persona">Hệ Giảm Mỡ Thông Minh</div>
+            <div class="macro-kpis">
+              <div class="macro-kpi">
+                <span class="macro-kpi__lbl">Đạm mục tiêu / ngày</span>
+                <strong class="macro-kpi__val is-accent" id="out-protein">101g</strong>
+              </div>
+              <div class="macro-kpi">
+                <span class="macro-kpi__lbl">Calo gợi ý / ngày</span>
+                <strong class="macro-kpi__val" id="out-kcal">1.450 kcal</strong>
+              </div>
+            </div>
+            <p class="macro-tdee" id="out-tdee">TDEE ước tính: 1.800 kcal/ngày</p>
+
+            <div class="macro-cake-match">
+              <div class="macro-cake-match__head">
+                <span class="eyebrow-pill" style="margin-bottom:0;">Gợi ý bữa xế 70g hợp gu</span>
+                <a class="menu-card__link" id="out-flavor-link" href="/san-pham/banh-protein-chuoi-matcha/" style="min-height:auto;">Xem thành phần →</a>
+              </div>
+              <h2 class="macro-cake-match__name" id="out-flavor-name">Bánh Protein Chuối Matcha</h2>
+              <div class="macro-cake-match__stats" id="out-flavor-stats">13g đạm · 154 kcal · chỉ 3,6g đường</div>
+              <p class="macro-cake-match__reason" id="out-flavor-reason"></p>
+              <div class="macro-bar">
+                <div class="macro-bar__fill" id="out-pct-bar" style="width:14%;"></div>
+              </div>
+              <p class="macro-bar__lbl" id="out-pct-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live 9:16 Papercraft Story Card Preview + Export -->
+        <aside class="macro-card-col">
+          <div class="story-preview-frame">
+            <canvas id="story-card-canvas" class="story-canvas" width="1080" height="1920" aria-label="Bản xem trước thẻ kết quả macro 9:16 có hình Bé Chúi"></canvas>
+          </div>
+          <div class="story-actions">
+            <button class="btn btn--primary" id="btn-download-card" type="button"><span aria-hidden="true">📥</span><span>Tải thẻ khoe Story (9:16)</span></button>
+            <button class="btn btn--secondary" id="btn-share-card" type="button"><span aria-hidden="true">📤</span><span>Chia sẻ nhanh</span></button>
+          </div>
+          <p class="story-status" id="share-status" hidden role="status" aria-live="polite"></p>
+          <div class="story-order-bar">
+            <span>Muốn thử ngay vị hợp gu?</span>
+            <a href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">Nhắn Zalo đặt Hộp Dùng Thử 3 Vị →</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" style="border-top: 1px solid var(--color-border);">
+      <div class="section-head-center">
+        <span class="eyebrow-pill">Giải đáp nhanh</span>
+        <h2 class="section-title" style="font-size: var(--text-xl);">Câu hỏi thường gặp về lượng đạm &amp; calo.</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Mỗi ngày cần ăn bao nhiêu gam đạm (protein) để giảm mỡ giữ cơ?</summary>
+          <div class="faq-item__body">Người trưởng thành muốn giữ dáng cần trung bình 1,5g đạm/kg cân nặng mỗi ngày. Khi ăn thâm hụt calo để giảm mỡ giữ cơ, mức lý tưởng là ~1,8g/kg; còn khi tập sức mạnh tăng cơ là ~2,0g/kg.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Công cụ tính calo của Chúi dùng công thức nào?</summary>
+          <div class="faq-item__body">Công cụ áp dụng công thức Mifflin-St Jeor chuẩn dinh dưỡng để ước tính năng lượng tiêu hao nền (BMR) và tổng năng lượng mỗi ngày (TDEE) theo giới tính, tuổi, chiều cao, cân nặng và tần suất tập luyện của bạn.</div>
+        </details>
+        <details class="faq-item">
+          <summary>1 Bánh Protein Chuối 70g của Chúi bằng bao nhiêu quả trứng gà?</summary>
+          <div class="faq-item__body">Một quả trứng gà cỡ vừa cung cấp khoảng 6g đạm. Một Bánh Protein Chuối Vani 70g của Chúi đạt 15g đạm (chỉ 157 kcal, 4g đường) — tương đương khoảng 2,5 quả trứng gà nhưng mềm ẩm, thơm vani và mở gói ăn ngay tại văn phòng hay phòng tập.</div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  ${renderFooter(false)}
+  <script type="module" src="/src/scripts/app.js"></script>
+  <script type="module" src="/src/scripts/tinh-dam.js"></script>
+</body>
+</html>`;
+}
+
 async function generateIcons() {
   const svgPath = path.resolve('public/favicon.svg');
   const svgBuf = await fs.readFile(svgPath);
@@ -1109,6 +1329,11 @@ async function run() {
   await fs.writeFile(path.join(contactDir, 'index.html'), generateContactHtml(), 'utf8');
   console.log('Generated lien-he/index.html');
 
+  const macroDir = path.resolve('tinh-dam');
+  await fs.mkdir(macroDir, { recursive: true });
+  await fs.writeFile(path.join(macroDir, 'index.html'), generateMacroToolHtml(), 'utf8');
+  console.log('Generated tinh-dam/index.html');
+
   const blogBaseDir = path.resolve('goc-dinh-duong');
   await fs.rm(blogBaseDir, { recursive: true, force: true });
   await fs.mkdir(blogBaseDir, { recursive: true });
@@ -1126,6 +1351,7 @@ async function run() {
   const urls = [
     { loc: `${BRAND.domain}/`, priority: '1.0' },
     ...PRODUCTS.map((p) => ({ loc: `${BRAND.domain}/san-pham/${p.slug}/`, priority: '0.8' })),
+    { loc: `${BRAND.domain}/tinh-dam/`, priority: '0.9' },
     { loc: `${BRAND.domain}/goc-dinh-duong/`, priority: '0.8' },
     ...ARTICLES.map((a) => ({ loc: `${BRAND.domain}/goc-dinh-duong/${a.slug}/`, priority: '0.7' })),
     { loc: `${BRAND.domain}/lien-he/`, priority: '0.7' },
