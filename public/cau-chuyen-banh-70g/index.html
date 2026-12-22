@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="googlebot" content="noindex, nofollow">
+  <title>Chúi &amp; Chiếc Bánh 70g — Sách Nổi Tiệm Bánh Chúi (13–15g Đạm)</title>
+  <meta name="description" content="Khám phá câu chuyện sách nổi 3D của Tiệm Bánh Chúi: Bánh Protein Chuối Vani nướng 70g từ chuối chín Laba, vani Madagascar, Stevia, yến mạch và whey isolate — 13–15g đạm, hạn dùng 7 ngày.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/cau-chuyen-banh-70g/styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "papercraft/": "/cau-chuyen-banh-70g/papercraft/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Inline SVG Craft Filters: Graphite Pencil Wobble & Lit Paper Bevel -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7" result="n1"/>
+        <feDisplacementMap in="SourceGraphic" in2="n1" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="pp" x="-10%" y="-10%" width="120%" height="120%">
+        <feMorphology in="SourceAlpha" operator="erode" radius="1" result="in"/>
+        <feOffset in="in" dx="1.5" dy="1.5" result="off"/>
+        <feComposite in="in" in2="off" operator="out" result="rim"/>
+        <feFlood flood-color="#fbf6ea" flood-opacity="0.8"/>
+        <feComposite in2="rim" operator="in" result="lit"/>
+        <feDropShadow in="SourceGraphic" dx="2" dy="3" stdDeviation="2" flood-color="#4d2c1e" flood-opacity="0.34"/>
+        <feMerge>
+          <feMergeNode/>
+          <feMergeNode in="lit"/>
+        </feMerge>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Loading Boot Splash with 3 Hopping Miniature Chúi Cakes (Vani, Socola, Matcha) -->
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <div class="boot-card">
+      <div class="boot-cakes" aria-hidden="true">
+        <span class="mini-cake c-vani"></span>
+        <span class="mini-cake c-socola"></span>
+        <span class="mini-cake c-matcha"></span>
+      </div>
+      <div class="boot-title">Tiệm Bánh Chúi</div>
+      <div class="boot-sub">Đang gấp giấy &amp; mở lò nướng 165°C...</div>
+    </div>
+  </div>
+
+  <!-- 3D Projected Interactive Tapzones & Character Speech Bubbles -->
+  <div id="taplayer" class="taplayer"></div>
+  <div id="bubblelayer" class="bubblelayer" aria-live="polite"></div>
+
+  <!-- Tactile Paper-and-Pencil HUD Overlay -->
+  <div id="ui" class="hud">
+    <!-- Top Left: Taped Real-Photo Polaroid ("Ảnh bánh thật") -->
+    <button id="orig-btn" class="orig" type="button" hidden aria-label="Xem ảnh bánh thật và bảng dinh dưỡng">
+      <span class="washi" aria-hidden="true"></span>
+      <img id="orig-img" src="/images/hero-cake.jpg" alt="Ảnh bánh thật của Tiệm Bánh Chúi">
+      <span id="orig-lbl" class="orig-lbl">Ảnh bánh thật</span>
+    </button>
+
+    <!-- Top Right: Back to Home, Audio & Quick Order Pencil Buttons -->
+    <header class="hud-top">
+      <a class="pen" href="/" title="Quay lại trang chủ Tiệm Bánh Chúi">
+        <span>← Trang chủ</span>
+      </a>
+      <button id="btn-order-jump" class="pen pen-accent" type="button" title="Xem 3 vị bánh & đặt ngay">
+        <span>🧁 Đặt bánh</span>
+      </button>
+      <button id="btn-music" class="pen" type="button" aria-pressed="true" title="Bật / tắt nhạc piano">
+        <span>🎵 Nhạc</span>
+      </button>
+      <button id="btn-sfx" class="pen" type="button" aria-pressed="true" title="Bật / tắt tiếng giấy">
+        <span>🔊 Tiếng</span>
+      </button>
+    </header>
+
+    <!-- Cover Spread Centered CTA -->
+    <div id="cover-cta" class="cover-cta">
+      <button id="btn-open-book" class="pen big" type="button">
+        <span>✏️ Mở sách</span>
+      </button>
+    </div>
+
+    <!-- Interactive Paper Quiz Bubble -->
+    <section id="quiz-box" class="quiz" hidden aria-live="polite">
+      <span class="q-orn q-clip" aria-hidden="true">📎</span>
+      <span class="q-orn q-sci" aria-hidden="true">✂️</span>
+      <span class="q-orn q-burst" aria-hidden="true">✦</span>
+      <h2 id="quiz-q" class="quiz-q"></h2>
+      <div id="quiz-opts" class="quiz-opts"></div>
+      <div id="quiz-feedback" class="qfb" hidden></div>
+    </section>
+
+    <!-- Spread 6 Floating Flavor Tasting Card -->
+    <aside id="taste-card" class="taste-card" hidden aria-live="polite"></aside>
+
+    <!-- Ending Spread: 4 Real-Photo Polaroids + Direct Zalo / Messenger / Hotline Ordering -->
+    <section id="end-overlay" class="end-overlay" hidden aria-label="Ảnh bánh thật và đặt bánh Chúi">
+      <div id="end-grid" class="ogrid"></div>
+      <div class="order-strip">
+        <a class="pen big pen-accent" href="https://zalo.me/0398608803" target="_blank" rel="noopener noreferrer">
+          <span>💬 Đặt Zalo · 0398608803</span>
+        </a>
+        <a class="pen" href="https://m.me/tiembanhchui" target="_blank" rel="noopener noreferrer">
+          <span>✉️ Messenger</span>
+        </a>
+        <a class="pen" href="tel:+84398608803">
+          <span>📞 Gọi Hotline</span>
+        </a>
+        <button id="btn-replay" class="pen" type="button">
+          <span>↻ Đọc lại</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom Storybook Navigation & Tilted Cardstock Caption Bar -->
+    <footer class="hud-bot">
+      <div class="nav-row">
+        <button id="btn-prev" class="pen nav-btn" type="button" aria-label="Trang trước">
+          <span>← Trước</span>
+        </button>
+
+        <div class="cap" role="region" aria-live="polite">
+          <span id="page-badge" class="badge">Bìa</span>
+          <p id="cap-text" class="cap-text"></p>
+        </div>
+
+        <button id="btn-next" class="pen nav-btn" type="button" aria-label="Trang sau">
+          <span>Sau →</span>
+        </button>
+      </div>
+      <nav id="dots" class="dots" aria-label="Tiến trình câu chuyện"></nav>
+    </footer>
+  </div>
+
+  <!-- Slide-Up Paper Lightbox Modal for Real Cake Photos & Macro Comparison -->
+  <div id="photo-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <span class="washi washi-lg" aria-hidden="true"></span>
+      <button id="modal-close" class="pen modal-close" type="button" aria-label="Đóng">
+        <span>× Đóng</span>
+      </button>
+      <div class="modal-grid">
+        <div class="modal-media">
+          <img id="modal-img" src="/images/hero-cake.jpg" alt="">
+        </div>
+        <div class="modal-info">
+          <h2 id="modal-title" class="modal-title"></h2>
+          <div id="modal-body" class="modal-body"></div>
+          <div class="modal-cta">
+            <a class="pen pen-accent" href="https://zalo.me/0398608803" target="_blank" rel="noopener noreferrer">
+              <span>💬 Đặt hộp 6 bánh qua Zalo</span>
+            </a>
+            <a class="pen" href="https://m.me/tiembanhchui" target="_blank" rel="noopener noreferrer">
+              <span>✉️ Messenger</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/cau-chuyen-banh-70g/src/ui.js"></script>
+</body>
+</html>
+

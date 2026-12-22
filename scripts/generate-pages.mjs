@@ -187,6 +187,7 @@ function renderFooter(isHome = true) {
         <div>
           <div class="footer-heading">Đặt bánh &amp; Liên hệ</div>
           <ul class="footer-links">
+            <li><a href="/cau-chuyen-banh-70g/" rel="nofollow">Sách nổi 3D · Câu chuyện Chúi 70g</a></li>
             <li><a href="/lien-he/">Trang Góp ý &amp; Liên hệ</a></li>
             <li><a href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">Zalo Official (${BRAND.hotline})</a></li>
             <li><a href="${BRAND.messengerUrl}" target="_blank" rel="noopener noreferrer">Facebook Messenger</a></li>
@@ -435,6 +436,52 @@ function generateHomeHtml() {
               <a class="menu-card__link" href="/san-pham/${p.slug}/">Xem thành phần &amp; dinh dưỡng →</a>
             </article>`,
           ).join('')}
+        </div>
+      </div>
+    </section>
+
+    <!-- CAMPAIGN PROMO: 3D PAPERCRAFT STORYBOOK -->
+    <section class="section campaign-section" id="sach-noi-3d">
+      <div class="container">
+        <div class="campaign-card" data-reveal>
+          <div class="campaign-card__copy">
+            <span class="campaign-pill">Chiến dịch tương tác · Sách nổi 3D</span>
+            <h2 class="campaign-card__title">Mở cuốn sách giấy kể chuyện chiếc bánh Chúi 70g.</h2>
+            <p class="campaign-card__desc">
+              Ghé thăm khu vườn chuối Laba &amp; xưởng nướng 165°C dựng hoàn toàn bằng giấy nổi 3D: vỗ về Bé Chúi gọi nắng, vén rặng lá chuối mở lò, giải đố nguyên liệu và nếm thử đủ 3 vị bánh 13–15g đạm.
+            </p>
+            <div class="campaign-meta">
+              <span>8 trang sách nổi 3D</span>
+              <span>Nhạc piano &amp; tiếng giấy</span>
+              <span>Trải nghiệm ~2 phút</span>
+            </div>
+            <div class="campaign-actions">
+              <a class="btn btn--primary" href="/cau-chuyen-banh-70g/" rel="nofollow">Mở sách nổi 3D ngay →</a>
+            </div>
+          </div>
+
+          <a class="campaign-stage" href="/cau-chuyen-banh-70g/" rel="nofollow" aria-label="Mở sách nổi 3D Chúi và Chiếc Bánh 70g">
+            <div class="paper-book">
+              <div class="paper-book__spine" aria-hidden="true"></div>
+              <div class="paper-book__cover">
+                <span class="paper-book__corner paper-book__corner--tl" aria-hidden="true"></span>
+                <span class="paper-book__corner paper-book__corner--br" aria-hidden="true"></span>
+                <div class="paper-book__mark">${LOGO_SVG}</div>
+                <div class="paper-book__plaque">
+                  <span class="paper-book__title">Chúi &amp; Chiếc Bánh 70g</span>
+                  <span class="paper-book__sub">SÁCH NỔI 3D · 13–15G ĐẠM</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="paper-polaroid" aria-hidden="true">
+              <span class="paper-washi"></span>
+              ${renderPicture(vani.image, { eager: false, sizes: '160px' })}
+              <span class="paper-polaroid__lbl">Vani · 15g Đạm</span>
+            </div>
+
+            <span class="paper-stamp" aria-hidden="true">165°C · 7 ngày tươi</span>
+          </a>
         </div>
       </div>
     </section>

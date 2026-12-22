@@ -1,3 +1,9 @@
+/cau-chuyen-banh-70g
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+
+/cau-chuyen-banh-70g/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
