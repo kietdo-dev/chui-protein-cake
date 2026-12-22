@@ -440,52 +440,6 @@ function generateHomeHtml() {
       </div>
     </section>
 
-    <!-- CAMPAIGN PROMO: 3D PAPERCRAFT STORYBOOK -->
-    <section class="section campaign-section" id="sach-noi-3d">
-      <div class="container">
-        <div class="campaign-card" data-reveal>
-          <div class="campaign-card__copy">
-            <span class="campaign-pill">Chiến dịch tương tác · Sách nổi 3D</span>
-            <h2 class="campaign-card__title">Mở cuốn sách giấy kể chuyện chiếc bánh Chúi 70g.</h2>
-            <p class="campaign-card__desc">
-              Ghé thăm khu vườn chuối Laba &amp; xưởng nướng 165°C dựng hoàn toàn bằng giấy nổi 3D: vỗ về Bé Chúi gọi nắng, vén rặng lá chuối mở lò, giải đố nguyên liệu và nếm thử đủ 3 vị bánh 13–15g đạm.
-            </p>
-            <div class="campaign-meta">
-              <span>8 trang sách nổi 3D</span>
-              <span>Nhạc piano &amp; tiếng giấy</span>
-              <span>Trải nghiệm ~2 phút</span>
-            </div>
-            <div class="campaign-actions">
-              <a class="btn btn--primary" href="/cau-chuyen-banh-70g/" rel="nofollow">Mở sách nổi 3D ngay →</a>
-            </div>
-          </div>
-
-          <a class="campaign-stage" href="/cau-chuyen-banh-70g/" rel="nofollow" aria-label="Mở sách nổi 3D Chúi và Chiếc Bánh 70g">
-            <div class="paper-book">
-              <div class="paper-book__spine" aria-hidden="true"></div>
-              <div class="paper-book__cover">
-                <span class="paper-book__corner paper-book__corner--tl" aria-hidden="true"></span>
-                <span class="paper-book__corner paper-book__corner--br" aria-hidden="true"></span>
-                <div class="paper-book__mark">${LOGO_SVG}</div>
-                <div class="paper-book__plaque">
-                  <span class="paper-book__title">Chúi &amp; Chiếc Bánh 70g</span>
-                  <span class="paper-book__sub">SÁCH NỔI 3D · 13–15G ĐẠM</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="paper-polaroid" aria-hidden="true">
-              <span class="paper-washi"></span>
-              ${renderPicture(vani.image, { eager: false, sizes: '160px' })}
-              <span class="paper-polaroid__lbl">Vani · 15g Đạm</span>
-            </div>
-
-            <span class="paper-stamp" aria-hidden="true">165°C · 7 ngày tươi</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
     <!-- 02. INGREDIENTS & TRANSPARENCY -->
     <section class="section" id="nguyen-lieu">
       <div class="container split-about">
@@ -662,6 +616,27 @@ function generateHomeHtml() {
   </main>
 
   ${renderFooter(true)}
+
+  <!-- Subtle Peeking Papercraft Bé Chúi Guide -->
+  <aside class="chui-guide" data-chui-guide aria-label="Bé Chúi mời bạn mở sách nổi 3D">
+    <div class="chui-guide__wrap">
+      <div class="chui-guide__bubble" role="status" aria-live="polite">
+        <a class="chui-guide__bubble-link" href="/cau-chuyen-banh-70g/" rel="nofollow">
+          <span data-chui-text>Nghe Chúi kể chuyện 70g không?</span>
+          <span class="chui-guide__arrow" aria-hidden="true">→</span>
+        </a>
+        <button class="chui-guide__close" type="button" data-chui-close aria-label="Ẩn Bé Chúi">×</button>
+      </div>
+
+      <a class="chui-guide__mascot" href="/cau-chuyen-banh-70g/" rel="nofollow" aria-label="Mở sách nổi 3D Tiệm Bánh Chúi">
+        <picture>
+          <source srcset="/images/be-chui-mascot.webp" type="image/webp">
+          <img src="/images/be-chui-mascot.png" alt="Linh vật Bé Chúi bằng giấy nổi 3D" width="320" height="324" loading="lazy" decoding="async">
+        </picture>
+      </a>
+    </div>
+  </aside>
+
   <script type="module" src="/src/scripts/app.js"></script>
 </body>
 </html>`;

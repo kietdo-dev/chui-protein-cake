@@ -124,6 +124,103 @@ function initContactForms() {
   });
 }
 
+function initChuiGuide() {
+  const guide = document.querySelector('[data-chui-guide]');
+  if (!guide) return;
+
+  try {
+    if (sessionStorage.getItem('chui-guide-dismissed') === '1') {
+      guide.hidden = true;
+      return;
+    }
+  } catch { /* ignore storage restrictions */ }
+
+  const textEl = guide.querySelector('[data-chui-text]');
+  const closeBtn = guide.querySelector('[data-chui-close]');
+
+  const WHISPERS = [
+    'Nghe Chúi kể chuyện 70g không?',
+    'Ghé sách giấy 3D xem lò 165°C nha',
+    'Đi thăm vườn chuối Laba với Chúi hông?',
+  ];
+
+  let dismissed = false;
+  let hovered = false;
+  let greetCount = 0;
+  let lastGreetAt = 0;
+  let hideTimer = null;
+
+  function setShyPeek() {
+    if (dismissed) return;
+    guide.classList.remove('is-greeting');
+    guide.classList.add('is-peeking');
+  }
+
+  function greet(line) {
+    if (dismissed) return;
+    if (textEl && line) textEl.textContent = line;
+    guide.classList.add('is-peeking', 'is-greeting');
+    lastGreetAt = Date.now();
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      if (!hovered && !dismissed) setShyPeek();
+    }, 4500);
+  }
+
+  // Calm initial appearance: softly tuck into shy peek after 2.2s,
+  // then offer one brief friendly hello once the reader starts browsing.
+  setTimeout(() => {
+    if (dismissed) return;
+    greet(WHISPERS[0]);
+    greetCount = 1;
+  }, 2400);
+
+  // At most ONE more quiet hello deep down the page (never an annoying repeating timer)
+  let scrollTick = null;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (dismissed || hovered || greetCount >= 2) return;
+      if (Date.now() - lastGreetAt < 14000) return;
+      clearTimeout(scrollTick);
+      scrollTick = setTimeout(() => {
+        if (dismissed || hovered || greetCount >= 2) return;
+        const progress = window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight);
+        if (progress > 0.45) {
+          greetCount = 2;
+          greet(WHISPERS[1]);
+        }
+      }, 650);
+    },
+    { passive: true },
+  );
+
+  // Hovering over Bé Chúi's shy peeking head lets him pop up naturally anytime
+  guide.addEventListener('pointerenter', () => {
+    hovered = true;
+    clearTimeout(hideTimer);
+  });
+
+  guide.addEventListener('pointerleave', () => {
+    hovered = false;
+    if (!dismissed) {
+      hideTimer = setTimeout(setShyPeek, 1200);
+    }
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dismissed = true;
+      clearTimeout(hideTimer);
+      guide.classList.remove('is-greeting', 'is-peeking');
+      setTimeout(() => { guide.hidden = true; }, 450);
+      try { sessionStorage.setItem('chui-guide-dismissed', '1'); } catch { /* ignore */ }
+    });
+  }
+}
+
 let animScope = null;
 
 function boot() {
@@ -131,6 +228,7 @@ function boot() {
   initMobileMenu();
   initContactForms();
   initSplashAndHero();
+  initChuiGuide();
 
   const startScrollAnims = () => {
     animScope = initScrollAnimations();
