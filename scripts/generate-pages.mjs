@@ -75,7 +75,19 @@ function renderPicture(media, { eager = false, sizes = '(min-width: 820px) 30vw,
   </picture>`;
 }
 
-function renderHead({ title, description, canonical, ogImage, ogImageWidth = 1200, ogImageHeight = 1500, ogImageAlt = '', jsonLdScripts, preloadHero = false }) {
+function renderHead({
+  title,
+  description,
+  canonical,
+  ogImage,
+  ogImageWidth = 1200,
+  ogImageHeight = 1500,
+  ogImageAlt = '',
+  ogType = 'website',
+  articleMeta = null,
+  jsonLdScripts,
+  preloadHero = false,
+}) {
   return `<!doctype html>
 <html lang="vi">
 <head>
@@ -89,7 +101,7 @@ function renderHead({ title, description, canonical, ogImage, ogImageWidth = 120
   <link rel="alternate" hreflang="vi" href="${esc(canonical)}">
   <link rel="alternate" hreflang="x-default" href="${esc(canonical)}">
 
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="${esc(ogType)}">
   <meta property="og:locale" content="vi_VN">
   <meta property="og:site_name" content="${BRAND.name}">
   <meta property="og:title" content="${esc(title)}">
@@ -99,6 +111,7 @@ function renderHead({ title, description, canonical, ogImage, ogImageWidth = 120
   <meta property="og:image:width" content="${ogImageWidth}">
   <meta property="og:image:height" content="${ogImageHeight}">
   ${ogImageAlt ? `<meta property="og:image:alt" content="${esc(ogImageAlt)}">` : ''}
+  ${articleMeta ? `<meta property="article:published_time" content="${esc(articleMeta.published)}">\n  <meta property="article:modified_time" content="${esc(articleMeta.modified || articleMeta.published)}">\n  <meta property="article:section" content="${esc(articleMeta.section)}">` : ''}
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
@@ -552,8 +565,42 @@ function generateHomeHtml() {
       </div>
     </section>
 
-    <!-- 05. FAQ -->
-    <section class="section section--tinted" id="hoi-dap">
+    <!-- 05. NUTRITION GUIDES & MACRO TOOL -->
+    <section class="section section--tinted" id="goc-dinh-duong">
+      <div class="container">
+        <div class="section-head-center" data-reveal>
+          <span class="eyebrow-pill">Góc dinh dưỡng · Eat Clean 70g</span>
+          <h2 class="section-title">Ăn vặt thông minh &amp; hiểu rõ từng gam đạm.</h2>
+          <p class="section-lead">
+            Cẩm nang thực tế cho dân văn phòng và người tập gym: chọn bữa xế dưới 200 kcal, tính nhanh lượng đạm mỗi ngày và so sánh calo bánh chuối yến mạch.
+          </p>
+        </div>
+
+        <div class="blog-grid">
+          ${ARTICLES.map(
+            (a) => `<article class="blog-card" data-reveal>
+              <a class="blog-card__media" href="/goc-dinh-duong/${a.slug}/">
+                <img src="${a.image}" alt="${esc(a.imageAlt)}" width="${a.imageWidth || 1200}" height="${a.imageHeight || 900}" loading="lazy" decoding="async">
+              </a>
+              <div class="blog-card__body">
+                <div class="blog-card__meta">${esc(a.category)} · ${esc(a.readTime)}</div>
+                <h3 class="blog-card__title"><a href="/goc-dinh-duong/${a.slug}/">${esc(a.title)}</a></h3>
+                <p class="blog-card__excerpt">${esc(a.excerpt)}</p>
+                <a class="menu-card__link" href="/goc-dinh-duong/${a.slug}/">Đọc bài viết →</a>
+              </div>
+            </article>`,
+          ).join('')}
+        </div>
+
+        <div class="btn-group" style="margin-top: 2rem;" data-reveal>
+          <a class="btn btn--primary" href="/tinh-dam/">Tính lượng đạm &amp; calo của tôi →</a>
+          <a class="btn btn--secondary" href="/goc-dinh-duong/">Xem tất cả bài viết dinh dưỡng</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. FAQ -->
+    <section class="section" id="hoi-dap">
       <div class="container">
         <div class="section-head-center" data-reveal>
           <span class="eyebrow-pill">Hỏi đáp</span>
@@ -571,8 +618,8 @@ function generateHomeHtml() {
       </div>
     </section>
 
-    <!-- 06. QUICK FEEDBACK & CONTACT -->
-    <section class="section" id="gop-y">
+    <!-- 07. QUICK FEEDBACK & CONTACT -->
+    <section class="section section--tinted" id="gop-y">
       <div class="container contact-split">
         <div data-reveal>
           <span class="eyebrow-pill">Góp ý &amp; Liên hệ</span>
@@ -601,8 +648,8 @@ function generateHomeHtml() {
       </div>
     </section>
 
-    <!-- 07. ONLINE ORDERING CTA BANNER -->
-    <section class="section section--tinted" id="lien-he">
+    <!-- 08. ONLINE ORDERING CTA BANNER -->
+    <section class="section" id="lien-he">
       <div class="container">
         <div class="espresso-banner" data-reveal>
           <span class="eyebrow-pill" style="color: rgba(255,255,255,0.72);">Đặt bánh trực tuyến</span>
@@ -793,6 +840,25 @@ function generateProductHtml(product) {
           .join('')}
       </div>
     </section>
+
+    <section class="section" style="border-top: 1px solid var(--color-border); padding-top: 2.75rem;">
+      <div class="section-head-center" style="margin-bottom: 1.75rem;">
+        <span class="eyebrow-pill">Góc dinh dưỡng &amp; Công cụ</span>
+        <h2 class="section-title" style="font-size: var(--text-xl);">Kết hợp ${esc(product.name)} đúng cách mỗi ngày</h2>
+      </div>
+      <div class="article-related__grid">
+        ${ARTICLES.map(
+          (a) => `<a class="article-related__card" href="/goc-dinh-duong/${a.slug}/">
+            <span>${esc(a.category)} · ${esc(a.readTime)}</span>
+            <strong>${esc(a.title)}</strong>
+          </a>`,
+        ).join('')}
+      </div>
+      <div class="btn-group" style="margin-top: 1.5rem;">
+        <a class="btn btn--secondary" href="/tinh-dam/">Tính lượng đạm &amp; calo mỗi ngày →</a>
+        <a class="btn btn--secondary" href="/goc-dinh-duong/">Xem Góc dinh dưỡng</a>
+      </div>
+    </section>
   </main>
 
   ${renderFooter(false)}
@@ -895,9 +961,23 @@ function generateBlogIndexHtml() {
     '@type': 'CollectionPage',
     name: `Góc Dinh Dưỡng & Ăn Vặt Lành Mạnh — ${BRAND.name}`,
     description:
-      'Kiến thức dinh dưỡng dễ áp dụng từ Tiệm Bánh Chúi: ăn vặt 3 giờ chiều văn phòng dưới 200 kcal, bữa nhẹ trước – sau tập gym và so sánh calo bánh chuối yến mạch.',
+      'Kiến thức dinh dưỡng dễ áp dụng từ Tiệm Bánh Chúi: ăn vặt 3 giờ chiều văn phòng dưới 200 kcal, bữa nhẹ trước – sau tập gym và so sánh calo bánh chuối yến mạch 70g.',
     url: canonical,
     inLanguage: 'vi',
+    isPartOf: {
+      '@type': 'WebSite',
+      name: `${BRAND.name} — Bánh Protein Chuối Vani (70g)`,
+      url: `${BRAND.domain}/`,
+    },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: ARTICLES.map((a, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: a.title,
+        url: `${BRAND.domain}/goc-dinh-duong/${a.slug}/`,
+      })),
+    },
   };
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -936,7 +1016,7 @@ function generateBlogIndexHtml() {
         <span class="eyebrow-pill">Góc dinh dưỡng · Eat Clean thực tế</span>
         <h1 class="section-title" style="font-size: var(--text-2xl);">Ăn vặt thông minh, rõ ràng từng gam.</h1>
         <p class="section-lead">
-          Những bài viết ngắn gọn giúp dân văn phòng và người tập luyện chọn đúng bữa phụ dưới 200 kcal, đủ đạm mà vẫn ăn ngon miệng mỗi ngày.
+          Tổng hợp hướng dẫn thực tế giúp dân văn phòng và người tập gym chọn đúng bữa phụ dưới 200 kcal, nạp đủ đạm mỗi ngày và hiểu rõ lượng calo thật trong từng lát bánh 70g.
         </p>
       </div>
 
@@ -944,7 +1024,7 @@ function generateBlogIndexHtml() {
         ${ARTICLES.map(
           (a) => `<article class="blog-card">
             <a class="blog-card__media" href="/goc-dinh-duong/${a.slug}/">
-              <img src="${a.image}" alt="${esc(a.imageAlt)}" loading="lazy" decoding="async">
+              <img src="${a.image}" alt="${esc(a.imageAlt)}" width="${a.imageWidth || 1200}" height="${a.imageHeight || 900}" loading="lazy" decoding="async">
             </a>
             <div class="blog-card__body">
               <div class="blog-card__meta">${esc(a.category)} · ${esc(a.readTime)}</div>
@@ -956,6 +1036,82 @@ function generateBlogIndexHtml() {
         ).join('')}
       </div>
     </section>
+
+    <section class="section" style="border-top: 1px solid var(--color-border);">
+      <div class="section-head-center" style="margin-bottom: 2rem;">
+        <span class="eyebrow-pill">Khung tư duy Eat Clean tại Chúi</span>
+        <h2 class="section-title" style="font-size: var(--text-xl);">3 nguyên tắc chọn bữa phụ 70g không tích mỡ.</h2>
+        <p class="section-lead">
+          Thay vì ép mình nhịn đói rồi ăn bù vào buổi tối, mọi bài viết tại Góc dinh dưỡng đều xoay quanh 3 tiêu chí đơn giản nhưng dễ duy trì lâu dài:
+        </p>
+      </div>
+
+      <div class="hub-principles">
+        <article class="hub-principle-card">
+          <span class="hub-principle-card__num">01 · Định lượng rõ ràng</span>
+          <h3>Gọn đúng 1 khẩu phần 70g dưới 200 kcal</h3>
+          <p>Mỗi bữa phụ nên nằm trong khoảng 140–200 kcal để lấp cơn đói giữa buổi mà không làm phá vỡ ngân sách năng lượng (TDEE) cả ngày của bạn.</p>
+        </article>
+        <article class="hub-principle-card">
+          <span class="hub-principle-card__num">02 · Ưu tiên đạm &amp; chất xơ</span>
+          <h3>Đạt 13–15g đạm kết hợp 4g+ chất xơ</h3>
+          <p>Protein hoàn chỉnh (Whey Isolate + Milk Protein Concentrate) cùng chất xơ hòa tan Inulin và yến mạch nguyên cám giúp no bền 2–3 tiếng, tránh buồn ngủ sau ăn.</p>
+        </article>
+        <article class="hub-principle-card">
+          <span class="hub-principle-card__num">03 · Ngọt tự nhiên, không đường mía</span>
+          <h3>Chỉ 3,6–4g đường tự nhiên từ chuối Laba</h3>
+          <p>Vị ngọt thanh dịu đến từ chuối chín Laba nghiền tươi và đường ăn kiêng Stevia, giúp thỏa cơn thèm đồ ngọt văn phòng mà không gây tăng vọt đường huyết.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" style="border-top: 1px solid var(--color-border);">
+      <div class="section-head-center" style="margin-bottom: 1.75rem;">
+        <span class="eyebrow-pill">Bảng tra cứu nhanh</span>
+        <h2 class="section-title" style="font-size: var(--text-xl);">So nhanh 3 vị Bánh Protein Chuối 70g của Chúi</h2>
+      </div>
+
+      <div class="table-wrap" style="max-width: 52rem; margin-inline: auto;">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Vị bánh (70g/bánh)</th>
+              <th scope="col">Calo</th>
+              <th scope="col">Đạm (Protein)</th>
+              <th scope="col">Đường tự nhiên</th>
+              <th scope="col">Chất xơ</th>
+              <th scope="col">Phù hợp nhất</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${PRODUCTS.map(
+              (p) => `<tr>
+                <td><a href="/san-pham/${p.slug}/" style="font-weight: 500; text-decoration: underline; text-underline-offset: 3px;">${esc(p.name)}</a></td>
+                <td>${p.nutritionPerCake.calories} kcal</td>
+                <td><strong>${fmtNum(p.nutritionPerCake.protein)} g</strong></td>
+                <td>${fmtNum(p.nutritionPerCake.sugar)} g</td>
+                <td>${fmtNum(p.nutritionPerCake.fiber)} g</td>
+                <td>${esc(p.badge)}</td>
+              </tr>`,
+            ).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="article-cta" style="max-width: 52rem; margin-inline: auto; margin-top: 2rem;">
+        <div>
+          <span class="eyebrow-pill">Công cụ miễn phí · 10 giây</span>
+          <h3>Chưa biết mỗi ngày cần ăn bao nhiêu gam đạm &amp; calo?</h3>
+          <p>
+            Dùng ngay công cụ Tính Lượng Đạm &amp; TDEE của Chúi để nhận con số cá nhân hóa theo chiều cao, cân nặng, mức độ vận động và gợi ý vị Bánh Protein Chuối 70g hợp gu nhất.
+          </p>
+        </div>
+        <div class="btn-group" style="justify-content: flex-start;">
+          <a class="btn btn--primary" href="/tinh-dam/">Mở công cụ Tính đạm &amp; calo →</a>
+          <a class="btn btn--secondary" href="/lien-he/">Hỏi tư vấn dinh dưỡng</a>
+        </div>
+      </aside>
+    </section>
   </main>
 
   ${renderFooter(false)}
@@ -964,8 +1120,28 @@ function generateBlogIndexHtml() {
 </html>`;
 }
 
+function countArticleWords(article) {
+  const chunks = [article.title, article.intro];
+  for (const sec of article.sections) {
+    chunks.push(sec.heading);
+    if (sec.paragraphs) chunks.push(...sec.paragraphs);
+    if (sec.bullets) chunks.push(...sec.bullets);
+    if (sec.table) {
+      chunks.push(...sec.table.headers);
+      for (const row of sec.table.rows) chunks.push(...row);
+    }
+    if (sec.callout) chunks.push(sec.callout.label, sec.callout.text);
+  }
+  if (article.faqs) {
+    for (const f of article.faqs) chunks.push(f.question, f.answer);
+  }
+  return chunks.join(' ').trim().split(/\s+/).filter(Boolean).length;
+}
+
 function generateArticleHtml(article) {
   const canonical = `${BRAND.domain}/goc-dinh-duong/${article.slug}/`;
+  const modifiedDate = article.modified || article.published;
+  const wordCount = countArticleWords(article);
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -973,11 +1149,24 @@ function generateArticleHtml(article) {
     description: article.excerpt,
     image: `${BRAND.domain}${article.image}`,
     datePublished: article.published,
-    dateModified: article.published,
+    dateModified: modifiedDate,
+    articleSection: article.category,
+    wordCount,
     inLanguage: 'vi',
     author: { '@type': 'Organization', name: BRAND.fullName, url: BRAND.domain },
-    publisher: { '@type': 'Organization', name: BRAND.fullName, url: BRAND.domain },
-    mainEntityOfPage: canonical,
+    publisher: {
+      '@type': 'Organization',
+      name: BRAND.fullName,
+      url: BRAND.domain,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${BRAND.domain}/apple-touch-icon.png`,
+      },
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonical,
+    },
   };
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -989,18 +1178,43 @@ function generateArticleHtml(article) {
     ],
   };
 
+  const jsonLdScripts = [articleJsonLd, breadcrumbJsonLd];
+  if (article.faqs && article.faqs.length > 0) {
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: article.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.answer,
+        },
+      })),
+    });
+  }
+
   const head = renderHead({
     title: `${article.title} — Chúi`,
     description: article.excerpt,
     canonical,
     ogImage: article.image,
-    ogImageWidth: 1200,
-    ogImageHeight: 900,
+    ogImageWidth: article.imageWidth || 1200,
+    ogImageHeight: article.imageHeight || 900,
     ogImageAlt: article.imageAlt,
-    jsonLdScripts: [articleJsonLd, breadcrumbJsonLd],
+    ogType: 'article',
+    articleMeta: {
+      published: article.published,
+      modified: modifiedDate,
+      section: article.category,
+    },
+    jsonLdScripts,
   });
 
   const others = ARTICLES.filter((a) => a.slug !== article.slug);
+  const relatedSlug = article.relatedProductSlug || 'banh-protein-chuoi-vani';
+  const relatedLabel = article.relatedProductLabel || 'Xem chi tiết vị Vani (15g đạm)';
+  const displayDate = modifiedDate.split('-').reverse().join('/');
 
   return `${head}
 <body>
@@ -1017,11 +1231,11 @@ function generateArticleHtml(article) {
 
     <article class="article-shell">
       <header class="article-head">
-        <span class="eyebrow-pill">${esc(article.category)} · ${esc(article.readTime)}</span>
+        <span class="eyebrow-pill">${esc(article.category)} · ${esc(article.readTime)} · Cập nhật ${displayDate}</span>
         <h1 class="article-title">${esc(article.title)}</h1>
         <p class="article-intro">${esc(article.intro)}</p>
         <div class="article-cover">
-          <img src="${article.image}" alt="${esc(article.imageAlt)}" loading="eager">
+          <img src="${article.image}" alt="${esc(article.imageAlt)}" width="${article.imageWidth || 1200}" height="${article.imageHeight || 900}" loading="eager">
         </div>
       </header>
 
@@ -1043,22 +1257,48 @@ function generateArticleHtml(article) {
                   .join('')}</tbody>
               </table></div>`);
             }
+            if (sec.callout) {
+              parts.push(`<div class="article-callout">
+                <div class="article-callout__label">${esc(sec.callout.label)}</div>
+                <p>${esc(sec.callout.text)}</p>
+                <a class="menu-card__link" href="${esc(sec.callout.href)}">${esc(sec.callout.cta)}</a>
+              </div>`);
+            }
             return parts.join('\n');
           })
           .join('\n')}
       </div>
+
+      ${
+        article.faqs && article.faqs.length > 0
+          ? `<section class="article-faq">
+        <h2 style="font-size: var(--text-xl); margin-bottom: 1rem;">Câu hỏi thường gặp</h2>
+        <div class="faq-list" style="margin-inline: 0; max-width: none;">
+          ${article.faqs
+            .map(
+              (f) => `<details class="faq-item">
+                <summary>${esc(f.question)}</summary>
+                <div class="faq-item__body">${esc(f.answer)}</div>
+              </details>`,
+            )
+            .join('')}
+        </div>
+      </section>`
+          : ''
+      }
 
       <aside class="article-cta">
         <div>
           <span class="eyebrow-pill">Gợi ý từ lò nướng Chúi</span>
           <h3>Muốn ăn thử cả 3 vị Bánh Protein Chuối 70g?</h3>
           <p>
-            Khách lần đầu có thể đặt <strong>Hộp Dùng Thử 3 Vị (3 bánh: Vani 15g đạm · Socola 14g đạm · Matcha 13g đạm)</strong> hoặc <strong>Hộp 6 Bánh</strong> nướng tươi mỗi ngày tại Hóc Môn, TP.HCM.
+            Khách lần đầu có thể đặt <strong>Hộp Dùng Thử 3 Vị (3 bánh: Vani 15g đạm · Socola 14g đạm · Matcha 13g đạm)</strong> hoặc <strong>Hộp 6 Bánh</strong> nướng tươi mỗi ngày tại Hóc Môn, TP.HCM — không đường mía, dùng đường ăn kiêng Stevia và không chất bảo quản.
           </p>
         </div>
         <div class="btn-group" style="justify-content: flex-start;">
           <a class="btn btn--primary" href="${BRAND.zaloUrl}" target="_blank" rel="noopener noreferrer">Đặt hộp thử qua Zalo →</a>
-          <a class="btn btn--secondary" href="/san-pham/banh-protein-chuoi-vani/">Xem chi tiết vị Vani</a>
+          <a class="btn btn--secondary" href="/san-pham/${relatedSlug}/">${esc(relatedLabel)}</a>
+          <a class="btn btn--secondary" href="/tinh-dam/">Tính lượng đạm của tôi</a>
         </div>
       </aside>
 
@@ -1068,7 +1308,7 @@ function generateArticleHtml(article) {
           ${others
             .map(
               (o) => `<a class="article-related__card" href="/goc-dinh-duong/${o.slug}/">
-                <span>${esc(o.category)}</span>
+                <span>${esc(o.category)} · ${esc(o.readTime)}</span>
                 <strong>${esc(o.title)}</strong>
               </a>`,
             )
@@ -1291,6 +1531,21 @@ function generateMacroToolHtml() {
           <summary>1 Bánh Protein Chuối 70g của Chúi bằng bao nhiêu quả trứng gà?</summary>
           <div class="faq-item__body">Một quả trứng gà cỡ vừa cung cấp khoảng 6g đạm. Một Bánh Protein Chuối Vani 70g của Chúi đạt 15g đạm (chỉ 157 kcal, 4g đường) — tương đương khoảng 2,5 quả trứng gà nhưng mềm ẩm, thơm vani và mở gói ăn ngay tại văn phòng hay phòng tập.</div>
         </details>
+      </div>
+    </section>
+
+    <section class="section" style="border-top: 1px solid var(--color-border);">
+      <div class="section-head-center" style="margin-bottom: 1.75rem;">
+        <span class="eyebrow-pill">Góc dinh dưỡng</span>
+        <h2 class="section-title" style="font-size: var(--text-xl);">Áp dụng con số macro vào bữa phụ thực tế</h2>
+      </div>
+      <div class="article-related__grid">
+        ${ARTICLES.map(
+          (a) => `<a class="article-related__card" href="/goc-dinh-duong/${a.slug}/">
+            <span>${esc(a.category)} · ${esc(a.readTime)}</span>
+            <strong>${esc(a.title)}</strong>
+          </a>`,
+        ).join('')}
       </div>
     </section>
   </main>
